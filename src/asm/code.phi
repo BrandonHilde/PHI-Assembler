@@ -81,7 +81,8 @@ phi.AsmCode:Library
 	const int ALIGN: 3;
 	const int LATE: 4;       # an instruction whose length depends on a label
 
-	const int TRIES: 100;    # passes of the layout before pieces may only grow
+	const int TRIES: 1000;   # passes of the layout before pieces may only grow, so that it ends: NASM
+	                         # gives a program up about here, and big ones take over a hundred
 
 	u8 code[];
 	AsmSection sections[];

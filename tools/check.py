@@ -161,6 +161,8 @@ def main():
         where, number, source = line_at(path, at)
         print(f'    byte {at} of {want}' + (f' ({got} here)' if got != want else '') + f', line {number}: {source}')
         print(f'    NASM   {theirs}   (the line starts {at - where} bytes before)\n    phiasm {mine}')
+    for path, kind, what, _ in [b for b in bad if b[1] == 'differs'][o.show:]:
+        print('differs too:', path)
     count = {k: sum(r[1] == k for r in results) for k in ('same', 'differs', 'fails', 'unsure')}
     print(f"{count['same']} of {len(results)} the same, {count['differs']} differ, {count['fails']} fail" + (f", {count['unsure']} can't be told without NASM" if QUICK else '') + '; '
           f"phiasm took {sum(r[3] for r in results):.1f} s, all of it {time.time() - began:.1f} s")

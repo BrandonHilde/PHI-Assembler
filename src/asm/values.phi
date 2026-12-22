@@ -712,6 +712,12 @@ phi.AsmValues:Library
 			return;
 		;;
 		if kind is START
+			if first_pass and n.order > from_piece
+				unknown is 1;
+				c is 0;
+				place is 0;
+				return;
+			;;
 			c is 0;
 			place is n.section;
 			if with_addresses

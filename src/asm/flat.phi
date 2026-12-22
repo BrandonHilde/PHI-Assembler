@@ -38,6 +38,7 @@ phi.AsmFlat:Library
 				n.kind is AsmValues.START as u8;
 				n.section is s;
 				n.before is -1;
+				n.order is AsmCode.pieces.len;       # (NASM doesn't know it either until its second pass)
 			;;
 		;;
 	[end]

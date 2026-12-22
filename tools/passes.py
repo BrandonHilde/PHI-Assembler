@@ -39,11 +39,14 @@ with tempfile.TemporaryDirectory() as t:
     for row in said.split('\n'):
         m = re.match(r'(\d+) (\d+) (\d+)$', row)
         if m: mine[int(m[1]), int(m[2])] = int(m[3])
+import pickle, os
+if os.environ.get('KEEP'):
+    pickle.dump((theirs, mine, lines), open(os.environ['KEEP'], 'wb'))
 print(n, 'probes; passes', max(k for k, _ in theirs), 'and', max(k for k, _ in mine))
 for p in range(1, max(k for k, _ in theirs) + 1):
     bad = [(l, theirs[p, l], mine.get((p, l))) for l in sorted(l for q, l in theirs if q == p) if theirs[p, l] != mine.get((p, l))]
-    print('pass', p, len(bad), 'differ')
     if bad:
+        print('pass', p, 'is the first that differs, at', len(bad), 'of them')
         l, a, b = bad[0]
         before = max((q for q in (x for y, x in theirs if y == p) if q < l), default=0)
         print(f'between line {before} and {l}: NASM {a}, phiasm {b}')
