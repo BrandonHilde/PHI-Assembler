@@ -70,6 +70,7 @@ struct.AsmHole
 	int operand;
 	bln relative;
 	bln segment;
+	bln signed;
 }
 
 phi.AsmX86:Library
@@ -762,7 +763,7 @@ phi.AsmX86:Library
 	[end]
 
 	# operand i's value, in so many bytes: written if it's known, and a hole if it isn't
-	[Value: int i: 0; int width: 0; bln relative: false;]
+	[Value: int i: 0; int width: 0; bln relative: false; bln signed: false;]
 		if operands:i.state is KNOWN and not relative
 			call Number: operands:i.number width;
 			return;
@@ -774,6 +775,7 @@ phi.AsmX86:Library
 		holes:h.operand is i;
 		holes:h.relative is relative;
 		holes:h.segment is false;
+		holes:h.signed is signed;
 		call Number: 0 width;
 	[end]
 
@@ -1012,7 +1014,7 @@ phi.AsmX86:Library
 					call B: ea_sib;
 				;;
 				if ea_width is not 0
-					call Value: memory_at ea_width ea_relative;
+					call Value: memory_at ea_width ea_relative address is 8;
 				;;
 			;;
 		;;
@@ -1034,8 +1036,11 @@ phi.AsmX86:Library
 				is IW
 					call Value: k 2 false;
 				;;
-				is ID IDS
+				is ID
 					call Value: k 4 false;
+				;;
+				is IDS
+					call Value: k 4 false true;
 				;;
 				is IQ
 					call Value: k 8 false;
@@ -1261,7 +1266,7 @@ phi.AsmX86:Library
 			call AsmValues.Work: o.value;
 			o.number is AsmValues.c;
 			o.state is KNOWN;
-			if AsmValues.place is not 0
+			if AsmValues.place is not 0 or AsmValues.less is not 0
 				o.state is LABEL;
 			;;
 			# What NASM's first pass makes of a name it doesn't know (its jumps show which:
@@ -1309,7 +1314,7 @@ phi.AsmX86:Library
 				call AsmCode.Fixup: operands:(hole.operand).segment off + hole.first before hole.width false tail;
 			;;
 			else
-				call AsmCode.Fixup: operands:(hole.operand).value off + hole.first before hole.width hole.relative tail;
+				call AsmCode.Fixup: operands:(hole.operand).value off + hole.first before hole.width hole.relative tail hole.signed;
 			;;
 		;;
 	[end]

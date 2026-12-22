@@ -49,10 +49,16 @@ phi.AsmFlat:Library
 			order++ text;
 		;;
 		while int s: 1; s < AsmCode.sections.len; s++;
-			if s is not text
+			if s is not text and not AsmCode.sections:s.room
 				order++ s;
 			;;
 		;;
+		while int e: 1; e < AsmCode.sections.len; e++;       # (addresses for them, and no bytes)
+			if AsmCode.sections:e.room
+				order++ e;
+			;;
+		;;
+		int size: 0;
 		i64 address: AsmCode.origin;
 		while int i: 0; i < order.len; i++;
 			ptr<AsmSection> n: addr AsmCode.sections:(order:i);
@@ -66,6 +72,9 @@ phi.AsmFlat:Library
 			n.address is address;
 			n.image is (address - AsmCode.origin) as int;
 			address is address + n.total;
+			if not n.room and n.total > 0
+				size is n.image + n.total;
+			;;
 		;;
 		call AsmCode.Compose;
 		AsmValues.with_addresses is true;        # (after Compose: until then a label isn't a number)
@@ -73,6 +82,7 @@ phi.AsmFlat:Library
 			call Fill: addr AsmCode.fixups:f;
 		;;
 		AsmValues.with_addresses is false;
+		AsmCode.image.len is size;
 	[end]
 
 	[Fill: ptr<AsmFixup> f: 0;]

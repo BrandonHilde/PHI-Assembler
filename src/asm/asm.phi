@@ -22,6 +22,7 @@ use asm.code;
 use asm.x86;
 use asm.float;
 use asm.flat;
+use asm.elf;
 
 struct.AsmGiven
 {
@@ -59,6 +60,12 @@ phi.Asm:Library
 			call AsmValues.Start: readings > 0;
 			call AsmCode.Start;
 			call AsmX86.Start;
+			if format is ELF32
+				AsmX86.mode is 32;
+			;;
+			if format is ELF64
+				AsmX86.mode is 64;
+			;;
 			call AsmLines.Start;
 			call AsmMacros.Start;
 			while int i: 0; i < given.len; i++;
@@ -80,6 +87,9 @@ phi.Asm:Library
 		call AsmCode.Settle;
 		if format is FLAT
 			call AsmFlat.Write;
+		;;
+		else
+			call AsmElf.Write: name format is ELF64;
 		;;
 	[end: AsmReport.errors is 0]
 

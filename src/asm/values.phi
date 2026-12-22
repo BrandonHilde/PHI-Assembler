@@ -43,6 +43,8 @@ struct.AsmSymbol
 	int kept_place;          # and what the layout last made of it: see AsmValues.Capture
 	i64 kept_c;
 	bln captured;
+	int number;              # in an object file: its symbol's number, and where its name is
+	int string;
 }
 
 phi.AsmValues:Library
@@ -68,6 +70,8 @@ phi.AsmValues:Library
 	u8 names[];                      # room for names that aren't in the text (parent.x)
 	new AsmText held[];
 
+	int defined[];                   # the symbols with places or values, and those from outside, in the
+	                                 # order their lines come
 	int late_names[];                # hashes of names that turned out to be numbers after they were
 	                                 # taken for labels: the text is read again knowing them
 	bln in_address: false;           # registers are welcome
@@ -90,10 +94,12 @@ phi.AsmValues:Library
 		kept.len is 0;
 		kept++;
 		moving.len is 0;
+		defined.len is 0;
 		in_layout is false;
 		held.len is 0;
 		parent_len is 0;
-		here_at is -1;
+		here_symbol is 0;
+		here_length is 0;
 		if not again
 			late_names.len is 0;
 		;;
@@ -208,6 +214,7 @@ phi.AsmValues:Library
 			return;
 		;;
 		n.kind is LABEL;
+		defined++ s;
 		n.line is AsmLex.line;
 		call Place: n;
 	[end]
@@ -219,18 +226,22 @@ phi.AsmValues:Library
 		n.order is AsmCode.pieces.len;
 	[end]
 
-	int here_at: -1;                 # the last $ there was, kept while nothing's been added since
-	int here_order: 0;
-	int here_symbol: 0;
+	int here_symbol: 0;              # what $ is, or 0 if it hasn't been used since Mark
+	int here_length: 0;
+
+	# an instruction or data starts here, and $ is this place until the next does
+	[Mark]
+		here_symbol is 0;
+		here_length is AsmCode.code.len;
+	[end]
 
 	[Here]
-		if here_at is AsmCode.code.len and here_order is AsmCode.pieces.len and symbols:here_symbol.section is AsmCode.section return here_symbol;
+		if here_symbol is not 0 return here_symbol;
 		symbols++;
 		here_symbol is symbols.len - 1;
 		symbols:here_symbol.kind is SPOT as u8;
 		call Place: addr symbols:here_symbol;
-		here_at is AsmCode.code.len;
-		here_order is AsmCode.pieces.len;
+		symbols:here_symbol.off is here_length + AsmCode.bias;
 	[end: here_symbol]
 
 	[Alike: AsmValue a; AsmValue b;]
@@ -247,6 +258,7 @@ phi.AsmValues:Library
 			return;
 		;;
 		n.kind is EQU;
+		defined++ s;
 		n.line is AsmLex.line;
 		n.order is AsmCode.pieces.len;
 		kept++ v;
@@ -599,6 +611,7 @@ phi.AsmValues:Library
 	int unknown: 0;                  # how many names in it have no value yet, less those taken away: one
 	                                 # less another is a number to NASM, even in its first pass
 	bln known: true;                 # unknown is 0
+	int less: 0;                     # a section whose start is taken away, when it isn't the same one
 	bln sound: true;                 # false for what has no meaning, like two labels added
 
 	int from_piece: 0;               # the layout is at this piece: in its first pass, labels after it
@@ -607,6 +620,7 @@ phi.AsmValues:Library
 
 	[Work: AsmValue v;]
 		sound is true;
+		less is 0;
 		depth is 0;
 		call Inside: v;
 		known is (unknown is 0);
@@ -666,6 +680,7 @@ phi.AsmValues:Library
 				;;
 				else
 					sound is false;
+					less is place;
 				;;
 			;;
 		;;
@@ -769,6 +784,13 @@ phi.AsmValues:Library
 		;;
 		if op is '-' and place is 0
 			place is a_place;
+			c is a - c;
+			return;
+		;;
+		if op is '-' and place > 0
+			less is place;
+			place is a_place;
+			sound is false;
 			c is a - c;
 			return;
 		;;

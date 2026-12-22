@@ -73,6 +73,7 @@ phi.AsmLines:Library
 			call AsmLex.Next;
 		;;
 		if AsmLex.tok is AsmLex.NAME and (AsmWords.Of) is (AsmWords.DIRECTIVE << 16) | AsmWords.EQU
+			call AsmValues.Mark;
 			call AsmLex.Next;
 			AsmValue v;
 			call AsmValues.Clear: v;
@@ -103,6 +104,7 @@ phi.AsmLines:Library
 	[Statement: int what: 0;]
 		int kind: what >> 16;
 		int number: what & 0xFFFF;
+		call AsmValues.Mark;
 		AsmX86.prefixes is 0;
 		AsmX86.segment is 0;
 		if kind is AsmWords.PREFIX or (kind is AsmWords.REGISTER and (number >> 8) is AsmWords.SEGMENT)
@@ -753,6 +755,8 @@ phi.AsmLines:Library
 					;;
 					elif AsmValues.symbols:s.kind is AsmValues.UNKNOWN
 						AsmValues.symbols:s.kind is AsmValues.OUTSIDE as u8;
+						AsmValues.symbols:s.shared is true;
+						AsmValues.defined++ s;
 					;;
 					call AsmLex.Next;
 					if AsmLex.tok is not ',' break;
@@ -855,7 +859,13 @@ phi.AsmLines:Library
 				is 'nowrite'
 					AsmCode.sections:s.writes is false;
 				;;
-				is 'progbits' 'alloc'
+				is 'progbits'
+					AsmCode.sections:s.room is false;
+				;;
+				is 'nobits'
+					AsmCode.sections:s.room is true;
+				;;
+				is 'alloc'
 					;
 				;;
 				else

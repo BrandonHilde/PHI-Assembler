@@ -15,12 +15,20 @@ import argparse, bisect, concurrent.futures as cf, hashlib, os, re, subprocess, 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHIASM = os.path.abspath(os.environ.get('PHIASM', os.path.join(HERE, 'build/macos/phiasm')))
 NASM = os.environ.get('NASM', 'nasm')
+QUICK = False
 KEPT = os.path.join(HERE, 'build/nasm')
 NEEDS = {b'PHI_KERNEL_SECTORS': '-dPHI_KERNEL_SECTORS=300', b'PHI_STAGE2_SECTORS': '-dPHI_STAGE2_SECTORS=16'}
 
 
 def defines(text):
     return [d for name, d in NEEDS.items() if name in text]
+
+
+def form(text):
+    """The -f a file is for: phi's libraries (whose methods are sections of their own) are objects."""
+    if b'progbits alloc exec' not in text:
+        return 'bin'
+    return 'elf64' if re.search(rb'^bits 64', text, re.M) else 'elf32'
 
 
 def run(command, limit=900):
@@ -38,11 +46,14 @@ def beside(path, extra):
 
 def nasm(path, text, extra):
     """What NASM makes of it: (bytes or None, its messages)."""
+    kind = form(text)
+    if kind != 'bin':
+        text += (kind + path).encode()               # (an object has its source's name in it)
     key = os.path.join(KEPT, hashlib.sha256(text + ' '.join(extra).encode()).hexdigest()[:32])
     if os.path.exists(key):
         return open(key, 'rb').read(), ''
     new = f'{key}.{threading.get_ident()}'          # (two files can have the same text)
-    code, said = run([NASM, '-Ox', '-f', 'bin', *extra, '-o', new, path], 3600)
+    code, said = run([NASM, '-Ox', '-f', kind, *extra, '-o', new, path], 3600)
     if code:
         return None, said
     os.replace(new, key)
@@ -56,13 +67,15 @@ def check(path):
         out = os.path.join(folder, 'o')
         began = time.time()
         try:
-            code, mine = run([PHIASM, '-f', 'bin', *extra, '-o', out, path], 120)
+            code, mine = run([PHIASM, '-f', form(text), *extra, '-o', out, path], 120)
         except subprocess.TimeoutExpired:
             return path, 'fails', 'took more than two minutes', 0
         took = time.time() - began
         got = None if code else open(out, 'rb').read()
     if got is not None and got == beside(path, extra):
         return path, 'same', '', took
+    if QUICK and not code:
+        return path, 'unsure', '', took
     if code and os.path.exists(path[:-4] + '.bin'):
         return path, 'fails', mine.strip() or f'exit code {code}', took
     want, said = nasm(path, text, extra)
@@ -114,7 +127,10 @@ def main():
     a.add_argument('--jobs', type=int, default=6)
     a.add_argument('--few', type=int, default=1)
     a.add_argument('--show', type=int, default=5)
+    a.add_argument('--quick', action='store_true', help="don't run NASM: say which are the same as what a build left, and which can't be told")
     o = a.parse_args()
+    global QUICK
+    QUICK = o.quick
     files = [os.path.abspath(f) for f in o.files]
     if o.list:
         files += [f for f in open(o.list).read().split('\n') if f]
@@ -125,6 +141,9 @@ def main():
     with cf.ThreadPoolExecutor(o.jobs) as pool:
         results = list(pool.map(check, files))
     bad = [r for r in results if r[1] != 'same'][::-1]          # the smallest first
+    if QUICK:
+        for r in results:
+            print(f'{r[1]:8}{r[3]:6.2f} s {os.path.getsize(r[0]) / 1e6:6.1f} MB  {r[0]}')
     messages = {}
     for path, kind, what, _ in bad:
         if kind == 'fails':
@@ -142,8 +161,8 @@ def main():
         where, number, source = line_at(path, at)
         print(f'    byte {at} of {want}' + (f' ({got} here)' if got != want else '') + f', line {number}: {source}')
         print(f'    NASM   {theirs}   (the line starts {at - where} bytes before)\n    phiasm {mine}')
-    count = {k: sum(r[1] == k for r in results) for k in ('same', 'differs', 'fails')}
-    print(f"{count['same']} of {len(results)} the same, {count['differs']} differ, {count['fails']} fail; "
+    count = {k: sum(r[1] == k for r in results) for k in ('same', 'differs', 'fails', 'unsure')}
+    print(f"{count['same']} of {len(results)} the same, {count['differs']} differ, {count['fails']} fail" + (f", {count['unsure']} can't be told without NASM" if QUICK else '') + '; '
           f"phiasm took {sum(r[3] for r in results):.1f} s, all of it {time.time() - began:.1f} s")
     sys.exit(1 if bad else 0)
 

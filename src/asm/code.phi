@@ -23,6 +23,7 @@ struct.AsmSection
 	bln told;                # `align=` was given
 	bln code;                # it's run and not only read
 	bln writes;
+	bln room;                # room for data and no data (.bss): it isn't in the file
 	i64 address;             # where it's loaded (a flat file)
 	int image;               # where it starts in AsmCode.image
 	int total;               # its bytes, pieces and all
@@ -69,6 +70,7 @@ struct.AsmFixup
 	u8 width;                # 1, 2, 4 or 8 bytes
 	bln relative;            # less the address after the instruction, which is
 	u8 tail;                 # this many bytes past the number
+	bln signed;              # 4 bytes that the processor makes 8, with their sign
 	u8 wraps;                # and it's in 16 or 32-bit code, whose addresses are 2 or 4 bytes: they go round
 }
 
@@ -128,6 +130,13 @@ phi.AsmCode:Library
 		;;
 	[end: 0]
 
+	[Called: ptr<u8> name: 0; int length: 0; str word;]
+		if word.len is not length return false;
+		while int i: 0; i < length; i++;
+			if name:i is not word:i as u8 return false;
+		;;
+	[end: true]
+
 	# go to a section, made if it's new
 	[Enter: ptr<u8> name: 0; int length: 0;]
 		int s: (FindSection: name length);
@@ -138,9 +147,23 @@ phi.AsmCode:Library
 			sections:s.len is length;
 			sections:s.last is -1;
 			sections:s.align is 1;
-			bln text: length >= 5 and name:0 is '.' and name:1 is 't' and name:2 is 'e' and name:3 is 'x' and name:4 is 't';
-			sections:s.code is text;
-			sections:s.writes is not text;
+			# (what NASM takes the ones it knows to be)
+			if (Called: name length '.text')
+				sections:s.code is true;
+				sections:s.align is 16;
+			;;
+			elif (Called: name length '.data')
+				sections:s.writes is true;
+				sections:s.align is 4;
+			;;
+			elif (Called: name length '.bss')
+				sections:s.writes is true;
+				sections:s.room is true;
+				sections:s.align is 4;
+			;;
+			elif (Called: name length '.rodata')
+				sections:s.align is 4;
+			;;
 			AsmValues.symbols++;
 			int symbol: AsmValues.symbols.len - 1;
 			AsmValues.symbols:symbol.kind is AsmValues.START as u8;
@@ -184,7 +207,7 @@ phi.AsmCode:Library
 
 	# a number of so many bytes, `off` into the section's settled bytes after the piece `before`,
 	# that's filled in once every label has its place
-	[Fixup: AsmValue v; int off: 0; int before: 0; int width: 0; bln relative: false; int tail: 0;]
+	[Fixup: AsmValue v; int off: 0; int before: 0; int width: 0; bln relative: false; int tail: 0; bln signed: false;]
 		fixups++;
 		ptr<AsmFixup> f: addr fixups:(fixups.len - 1);
 		f.section is section;
@@ -194,6 +217,7 @@ phi.AsmCode:Library
 		f.width is width as u8;
 		f.relative is relative;
 		f.tail is tail as u8;
+		f.signed is signed;
 		if AsmX86.mode is not 64
 			f.wraps is (AsmX86.mode / 8) as u8;
 		;;

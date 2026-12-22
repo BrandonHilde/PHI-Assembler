@@ -30,7 +30,7 @@ phi.Phiasm:Program
 
 	[Usage]
 		debug 'phiasm ' Asm.VERSION ', PHI\'s x86 assembler\n\n'
-			'  phiasm [-f bin] [-o OUTPUT] [-d NAME=VALUE] INPUT\n';
+			'  phiasm [-f bin|elf32|elf64] [-o OUTPUT] [-d NAME=VALUE] INPUT\n';
 	[end]
 
 	# text from its second letter, or its third, on
@@ -99,8 +99,15 @@ phi.Phiasm:Program
 			call Usage;
 			exit 1;
 		;;
-		if format is not 'bin'
-			debug 'phiasm: -f ' format ' isn\'t a format it writes yet (bin is)\n';
+		int kind: Asm.FLAT;
+		if format is 'elf32' or format is 'elf'
+			kind is Asm.ELF32;
+		;;
+		elif format is 'elf64'
+			kind is Asm.ELF64;
+		;;
+		elif format is not 'bin'
+			debug 'phiasm: -f ' format ' isn\'t a format it writes (bin, elf32 and elf64 are)\n';
 			exit 1;
 		;;
 		i64 size: (OS.FileSize: input);
@@ -118,7 +125,7 @@ phi.Phiasm:Program
 			debug 'phiasm: can\'t read ' input '\n';
 			exit 1;
 		;;
-		if not (Asm.Assemble: text length input Asm.FLAT)
+		if not (Asm.Assemble: text length input kind)
 			debug AsmReport.text;
 			exit 1;
 		;;
