@@ -1,0 +1,27 @@
+# What went wrong, kept as text for whoever asked for the assembly: nothing here prints.
+# Each message is a line as NASM writes them, FILE:LINE: error: what, so what reads NASM's reads these.
+
+phi.AsmReport:Library
+{
+	int most: 50;                   # messages kept: past these, one mistake is making the rest
+
+	str file: '';                   # the file's name as it was given
+	str text: '';
+	int errors: 0;
+
+	[Clear: ptr<u8> name: 0;]
+		file is name;
+		text is '';
+		errors is 0;
+	[end]
+
+	[Error: int line: 0; str what;]
+		errors++;
+		if errors <= most
+			text++ file ':' line ': error: ' what '\n';
+		;;
+		if errors is most + 1
+			text++ file ': more errors than these ' most '\n';
+		;;
+	[end]
+}

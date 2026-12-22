@@ -1,0 +1,138 @@
+# phiasm, the command: an assembler for x86 that takes NASM's options for what PHI uses.
+#
+#   phiasm -f bin -o program.bin program.asm
+
+use asm.asm;
+
+phi.Phiasm:Program
+{
+	str given: '';                   # the arguments
+	int from: 0;
+
+	str input: '';
+	str output: '';
+	str format: 'bin';
+
+	call Main;
+
+	# the next argument, '' when there are no more
+	[Argument: str target;]
+		target is '';
+		int length: given.len;
+		while from < length and given:from is ' '
+			from++;
+		;;
+		while from < length and given:from is not ' '
+			target++ given:from;
+			from++;
+		;;
+	[end]
+
+	[Usage]
+		debug 'phiasm ' Asm.VERSION ', PHI\'s x86 assembler\n\n'
+			'  phiasm [-f bin] [-o OUTPUT] [-d NAME=VALUE] INPUT\n';
+	[end]
+
+	# text from its second letter, or its third, on
+	[After: str text; int start: 0; str target;]
+		target is '';
+		int length: text.len;
+		while int i: start; i < length; i++;
+			target++ text:i;
+		;;
+	[end]
+
+	[Main]
+		given is (OS.Arguments);
+		str word: '';
+		call Argument: word;
+		while word is not ''
+			if word:0 is not '-'
+				input is word;
+			;;
+			elif word is '-f'
+				call Argument: format;
+			;;
+			elif word is '-o'
+				call Argument: output;
+			;;
+			elif word:1 is 'f' and word.len > 2
+				call After: word 2 format;
+			;;
+			elif word:1 is 'd' or word:1 is 'D'
+				str define: '';
+				call After: word 2 define;
+				if define is ''
+					call Argument: define;
+				;;
+				str name: '';
+				str value: '';
+				bln in_value: false;
+				int length: define.len;
+				while int i: 0; i < length; i++;
+					chr c: define:i;
+					if in_value
+						value++ c;
+					;;
+					elif c is '='
+						in_value is true;
+					;;
+					else
+						name++ c;
+					;;
+				;;
+				call Asm.Define: name value;
+			;;
+			elif word:1 is 'O'
+				;                                # (every jump is as short as it can be anyway)
+			;;
+			elif word is '--all-errors'
+				AsmReport.most is 1000000;
+			;;
+			else
+				debug 'phiasm: ' word ' isn\'t an option it knows\n';
+				exit 1;
+			;;
+			call Argument: word;
+		;;
+		if input is ''
+			call Usage;
+			exit 1;
+		;;
+		if format is not 'bin'
+			debug 'phiasm: -f ' format ' isn\'t a format it writes yet (bin is)\n';
+			exit 1;
+		;;
+		i64 size: (OS.FileSize: input);
+		if size < 0
+			debug 'phiasm: can\'t open ' input '\n';
+			exit 1;
+		;;
+		if size > 2000000000
+			debug 'phiasm: ' input ' is too big (2 GB is the most)\n';
+			exit 1;
+		;;
+		int length: size as int;
+		ptr<u8> text: new u8[length + 2];
+		if length > 0 and (OS.ReadFile: input text length) is not length
+			debug 'phiasm: can\'t read ' input '\n';
+			exit 1;
+		;;
+		if not (Asm.Assemble: text length input Asm.FLAT)
+			debug AsmReport.text;
+			exit 1;
+		;;
+		if output is ''
+			output is 'a.bin';
+		;;
+		ptr<u8> bytes: 0;
+		if AsmCode.image.len > 0
+			bytes is addr AsmCode.image:0;
+		;;
+		if (OS.WriteFile: output bytes AsmCode.image.len) <= 0
+			debug 'phiasm: can\'t write ' output '\n';
+			exit 1;
+		;;
+		exit 0;
+	[end]
+}
