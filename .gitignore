@@ -1,0 +1,3 @@
+# build output, and the corpus gathered from PHI's own builds (tools/gather.py makes it again)
+build/
+corpus/
