@@ -12,7 +12,7 @@ phi.AsmLex:Library
 	const int NAME: 1;
 	const int NUMBER: 2;
 	const int FLOAT: 3;
-	const int TEXT: 4;               # in quotes: tok_start and tok_len are what's inside them
+	const int TEXT: 4;               # in quotes: `words` and tok_len are what's inside them
 	const int HERE: 5;               # $
 	const int BASE: 6;               # $$
 	# (any other token is its character's number, or one of these)
@@ -45,7 +45,8 @@ phi.AsmLex:Library
 	u32 tok_hash: 0;                 # a name's
 	bln tok_capitals: false;         # and whether it has any
 	i64 tok_number: 0;
-	chr quote: 0;                    # what a TEXT was in: ' " or `
+	ptr<u8> words: 0;                # a TEXT's bytes, with what \ stands for in their place in ` `
+	u8 plain[];                      # where those are when they aren't the text's own
 
 	[Start]
 		if kinds:97 is not 0 return;              # (a letter's: it's been done)
@@ -353,6 +354,96 @@ phi.AsmLex:Library
 		p is i;
 	[end]
 
+	# a character past 127, as UTF-8
+	[Character: u32 c: 0;]
+		if c < 0x80
+			plain++ c as u8;
+			return;
+		;;
+		if c < 0x800
+			plain++ (0xC0 | (c >> 6)) as u8;
+		;;
+		elif c < 0x10000
+			plain++ (0xE0 | (c >> 12)) as u8;
+			plain++ (0x80 | ((c >> 6) & 63)) as u8;
+		;;
+		else
+			plain++ (0xF0 | ((c >> 18) & 7)) as u8;
+			plain++ (0x80 | ((c >> 12) & 63)) as u8;
+			plain++ (0x80 | ((c >> 6) & 63)) as u8;
+		;;
+		plain++ (0x80 | (c & 63)) as u8;
+	[end]
+
+	# the text in ` ` from i up to stop, into `plain`, with a zero after it
+	[Escapes: int from: 0; int stop: 0;]
+		plain.len is 0;
+		int i: from;
+		str stands: 'abtnvfr';                   # \a is 7, and so on up to \r, 13
+		while i < stop
+			int c: t:i;
+			i++;
+			if c is not '\\' or i >= stop
+				plain++ c as u8;
+				continue;
+			;;
+			c is t:i;
+			i++;
+			int most: 0;                         # how many hexadecimal digits follow
+			if c is 'x'
+				most is 2;
+			;;
+			elif c is 'u'
+				most is 4;
+			;;
+			elif c is 'U'
+				most is 8;
+			;;
+			if most > 0
+				u32 number: 0;
+				int digits: 0;
+				while digits < most and i < stop and (Digit: t:i) < 16
+					number is (number << 4) | (Digit: t:i) as u32;
+					i++;
+					digits++;
+				;;
+				if digits is 0
+					plain++ c as u8;
+				;;
+				elif c is 'x'
+					plain++ number as u8;
+				;;
+				else
+					call Character: number;
+				;;
+				continue;
+			;;
+			if c >= '0' and c <= '7'
+				int octal: c - '0';
+				int more: 0;
+				while more < 2 and i < stop and t:i >= '0' and t:i <= '7'
+					octal is octal * 8 + t:i - '0';
+					i++;
+					more++;
+				;;
+				plain++ (octal & 255) as u8;
+				continue;
+			;;
+			if c is 'e'
+				plain++ 27;
+				continue;
+			;;
+			while int k: 0; k < 7; k++;
+				if stands:k is c
+					c is 7 + k;
+					break;
+				;;
+			;;
+			plain++ c as u8;
+		;;
+		plain++ 0;
+	[end]
+
 	[Quoted: int start: 0;]
 		ptr<u8> s: t;
 		u8 q: s:start;
@@ -364,9 +455,14 @@ phi.AsmLex:Library
 			i++;
 		;;
 		tok is TEXT;
-		quote is q as chr;
 		tok_start is start + 1;
 		tok_len is i - start - 1;
+		words is s + tok_start;
+		if q is '`'
+			call Escapes: tok_start i;
+			words is addr plain:0;
+			tok_len is plain.len - 1;
+		;;
 		if s:i is not q
 			call AsmReport.Error: line 'text in quotes that isn\'t closed on its line';
 			p is i;

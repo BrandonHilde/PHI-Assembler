@@ -27,7 +27,7 @@ Real              Virtual           Name
 ---- Section .data ------------------------------------------------------------
 
 Real              Virtual           Name
-            8004              8004  value_five
-            80A8              80A8  table
-            80B8              80B8  table.pointer
+            8017              8017  value_five
+            80B8              80B8  table
+            80C8              80C8  table.pointer
 

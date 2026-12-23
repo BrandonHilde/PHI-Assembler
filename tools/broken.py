@@ -14,7 +14,7 @@ BITS = ['[', ']', '(', ')', '{', '}', ',', ':', '%', '%%', '$', '$$', "'", '"', 
         '0', '1', '-1', '255', '256', '65535', '0x', '0xFFFFFFFF', '4294967296', '1e9', '1.5', '0b2', '99999999999999999999',
         'eax', 'rax', 'al', 'ax', 'xmm0', 'st0', 'cs', 'fs', 'cr0', 'byte', 'word', 'dword', 'qword', 'rel', 'abs', 'near', 'short', 'far', 'strict',
         'times', 'equ', 'db', 'dd', 'resb', 'align', 'section', 'bits', 'org', 'global', 'extern', 'lock', 'rep',
-        '%macro', '%endmacro', '%if', '%else', '%endif', '%rep', '%endrep', '%define', '%assign', '%1', '%0', 'start', 'dat', 'nop', 'mov', 'jmp']
+        '%macro', '%endmacro', '%if', '%else', '%endif', '%rep', '%endrep', '%define', '%assign', '%1', '%0', '`a\\n`', '`\\x4`', 'start', 'dat', 'nop', 'mov', 'jmp']
 
 
 # Plan.md, "Where NASM is not followed": in an object, code or a .label comes before any section or label

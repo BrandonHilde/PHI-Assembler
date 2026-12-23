@@ -83,6 +83,8 @@ long_mode:
     ret
 section .data follows=.text align=4096
     dd '', 1
+    db `tab\t, \x41\101 \u20ac \`\q`
+    dd `\n`
 value_five: dd 5, 0x10, 0b101, 0FFh, 1_000, 'four'
     db "text with 'quotes'; and this", 13, 10, 0
     dq 1.5, -0.1, 1e300, value_five

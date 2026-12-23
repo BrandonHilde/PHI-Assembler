@@ -604,12 +604,8 @@ phi.AsmLines:Library
 
 	# text, with zeros after it up to a whole item
 	[Letters: int size: 0;]
-		ptr<u8> s: AsmLex.t + AsmLex.tok_start;
+		ptr<u8> s: AsmLex.words;
 		int length: AsmLex.tok_len;
-		if AsmLex.quote is '`'
-			call Problem: 'text in backquotes isn\'t read yet: write its bytes, or use --assembler nasm';
-			return;
-		;;
 		while int i: 0; i < length; i++;
 			AsmCode.code++ s:i;
 		;;

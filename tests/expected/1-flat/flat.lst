@@ -25,7 +25,7 @@
     25 00000003 8ED8                        mov ds, ax
     26 00000005 8ED0                        mov ss, ax
     27 00000007 BC007C                      mov sp, 0x7C00
-    28 0000000A 0F0116[C001]                lgdt [table.pointer]
+    28 0000000A 0F0116[D001]                lgdt [table.pointer]
     29 0000000F 66C3                        o32 ret
     30 00000011 EA[5000]0800                jmp far 0x08:start
     31 00000016 66EA[50000000]0800          jmp dword 0x08:start
@@ -35,7 +35,7 @@
     35 00000025 268A05                      mov al, [es:di]
     36 00000028 E464                        in al, 0x64
     37                                      name_it five
-    19 0000002A 8D36[0400]          <1>  lea si, [value_%1]
+    19 0000002A 8D36[1700]          <1>  lea si, [value_%1]
     38 0000002E 90<rep 22h>                 times 40 - ($ - $$) % 40 db 0x90
     39                                  use32
     40                                  start:
@@ -64,7 +64,7 @@
     47 00000075 90<rep 82h>                 times 130 nop
     48                                  .done:
     49 000000F7 F00FB10B                    lock cmpxchg [ebx], ecx
-    50 000000FB C7048D[04000000]50-         mov dword [value_five + ecx * 4], later - start
+    50 000000FB C7048D[17000000]50-         mov dword [value_five + ecx * 4], later - start
     50 00000103 010000             
     51 00000106 81450805000000              add dword [ebp + 8], strict dword 5
     52 0000010D 6A05                        push byte 5
@@ -88,8 +88,8 @@
     69 00000155 00                 
     70 00000156 48B8-                       mov rax, long_mode
     70 00000158 [4001000000000000] 
-    71 00000160 4C8B0D(04000000)            mov r9, [value_five]
-    72 00000167 448B0C25[04000000]          mov r9d, [abs value_five]
+    71 00000160 4C8B0D(17000000)            mov r9, [value_five]
+    72 00000167 448B0C25[17000000]          mov r9d, [abs value_five]
     73 0000016F 4C8D052A000000              lea r8, [rel later]
     74 00000176 498345007F                  add qword [r13], 0x7F
     75 0000017B F2490F2CC1                  cvttsd2si rax, xmm9
@@ -98,66 +98,69 @@
     78 00000188 8B4300                      mov eax, [byte rbx]
     79 0000018B 8B8305000000                mov eax, [dword rbx + 5]
     80 00000191 A0-                         mov al, [qword abs value_five]
-    80 00000192 [0400000000000000] 
-    81 0000019A 67A1[04000000]              a32 mov eax, [abs value_five]
+    80 00000192 [1700000000000000] 
+    81 0000019A 67A1[17000000]              a32 mov eax, [abs value_five]
     82                                    later:
     83 000001A0 C3                          ret
     84                                  section .data follows=.text align=4096
     85 00000000 01000000                    dd '', 1
-    86 00000004 050000001000000005-     value_five: dd 5, 0x10, 0b101, 0FFh, 1_000, 'four'
-    86 0000000D 000000FF000000E803-
-    86 00000016 0000666F7572       
-    87 0000001C 746578742077697468-         db "text with 'quotes'; and this", 13, 10, 0
-    87 00000025 202771756F74657327-
-    87 0000002E 3B20616E6420746869-
-    87 00000037 730D0A00           
-    88 0000003B 000000000000F83F9A-         dq 1.5, -0.1, 1e300, value_five
-    88 00000044 9999999999B9BF9C75-
-    88 0000004D 00883CE4377E-      
-    88 00000053 [0400000000000000] 
-    89 0000005B D00F4940FFE6DB2E            dd 3.14159, 1.0e-10
-    90 00000063 61626300FFFF                dw 'ab', $ - $$, -1
-    91 00000069 [04000000]-                 times COUNT dd value_five
-    91 00000069 <rep 46h>          
-    92                                  %rep 3
-    93                                    %assign at_now COUNT * 2
-    94                                      db at_now
-    95                                  %endrep
-    93                              <1>  %assign at_now COUNT * 2
-    94 00000181 8C                  <1>  db at_now
-    93                              <1>  %assign at_now COUNT * 2
-    94 00000182 8C                  <1>  db at_now
-    93                              <1>  %assign at_now COUNT * 2
-    94 00000183 8C                  <1>  db at_now
-    96                                  %macro parts 1-4 7, {8, 9}
-    97                                      db %0, %1, %2, %3
-    98                                  %endmacro
-    99                                      parts 1
-    97 00000184 0301070809          <1>  db %0, %1, %2, %3
-   100                                      parts (1), 2
-    97 00000189 0301020809          <1>  db %0, %1, %2, %3
-   101                                      parts {1, 2}, 3, 4,
-    97 0000018E 0301020304          <1>  db %0, %1, %2, %3
-   102                                  %macro all_of 1-2+ 5
-   103                                      dw %2
-   104                                  %endmacro
-   105                                      all_of 1
-   103 00000193 0500                <1>  dw %2
-   106                                      all_of 1, 2, 3, 'x,y'
-   103 00000195 02000300782C7900    <1>  dw %2
-   107 0000019D 00000000006AF840B8-         dq 1e5, 12e-2
-   107 000001A6 1E85EB51B8BE3F     
-   108 000001AD 00<rep 3h>                  align 8, db 0
-   109                                  table:
-   110 000001B0 0000000000000000FF-         dq 0, 0x00CF9A000000FFFF
-   110 000001B9 FF0000009ACF00     
-   111 000001C0 0F00                    .pointer: dw $ - table - 1
-   112 000001C2 [B0010000]                  dd table
-   113                                  size equ $ - table
-   114 000001C6 160000001800000058-         dd size, (size + 3) & ~3, size << 2, -size >> 1, size / 3, size % 3, size ^ 1, !size
-   114 000001CF 000000F5FFFFFF0700-
-   114 000001D8 000001000000170000-
-   114 000001E1 0000000000         
-   115 000001E6 ??????????                  resb 5
-   116 000001EB <res 14h>                   resb 20
-   117 000001FF ????????????                times 3 resw 1
+    86 00000004 746162092C20414120-         db `tab\t, \x41\101 \u20ac \`\q`
+    86 0000000D E282AC206071       
+    87 00000013 0A000000                    dd `\n`
+    88 00000017 050000001000000005-     value_five: dd 5, 0x10, 0b101, 0FFh, 1_000, 'four'
+    88 00000020 000000FF000000E803-
+    88 00000029 0000666F7572       
+    89 0000002F 746578742077697468-         db "text with 'quotes'; and this", 13, 10, 0
+    89 00000038 202771756F74657327-
+    89 00000041 3B20616E6420746869-
+    89 0000004A 730D0A00           
+    90 0000004E 000000000000F83F9A-         dq 1.5, -0.1, 1e300, value_five
+    90 00000057 9999999999B9BF9C75-
+    90 00000060 00883CE4377E-      
+    90 00000066 [1700000000000000] 
+    91 0000006E D00F4940FFE6DB2E            dd 3.14159, 1.0e-10
+    92 00000076 61627600FFFF                dw 'ab', $ - $$, -1
+    93 0000007C [17000000]-                 times COUNT dd value_five
+    93 0000007C <rep 46h>          
+    94                                  %rep 3
+    95                                    %assign at_now COUNT * 2
+    96                                      db at_now
+    97                                  %endrep
+    95                              <1>  %assign at_now COUNT * 2
+    96 00000194 8C                  <1>  db at_now
+    95                              <1>  %assign at_now COUNT * 2
+    96 00000195 8C                  <1>  db at_now
+    95                              <1>  %assign at_now COUNT * 2
+    96 00000196 8C                  <1>  db at_now
+    98                                  %macro parts 1-4 7, {8, 9}
+    99                                      db %0, %1, %2, %3
+   100                                  %endmacro
+   101                                      parts 1
+    99 00000197 0301070809          <1>  db %0, %1, %2, %3
+   102                                      parts (1), 2
+    99 0000019C 0301020809          <1>  db %0, %1, %2, %3
+   103                                      parts {1, 2}, 3, 4,
+    99 000001A1 0301020304          <1>  db %0, %1, %2, %3
+   104                                  %macro all_of 1-2+ 5
+   105                                      dw %2
+   106                                  %endmacro
+   107                                      all_of 1
+   105 000001A6 0500                <1>  dw %2
+   108                                      all_of 1, 2, 3, 'x,y'
+   105 000001A8 02000300782C7900    <1>  dw %2
+   109 000001B0 00000000006AF840B8-         dq 1e5, 12e-2
+   109 000001B9 1E85EB51B8BE3F     
+   110                                      align 8, db 0
+   111                                  table:
+   112 000001C0 0000000000000000FF-         dq 0, 0x00CF9A000000FFFF
+   112 000001C9 FF0000009ACF00     
+   113 000001D0 0F00                    .pointer: dw $ - table - 1
+   114 000001D2 [C0010000]                  dd table
+   115                                  size equ $ - table
+   116 000001D6 160000001800000058-         dd size, (size + 3) & ~3, size << 2, -size >> 1, size / 3, size % 3, size ^ 1, !size
+   116 000001DF 000000F5FFFFFF0700-
+   116 000001E8 000001000000170000-
+   116 000001F1 0000000000         
+   117 000001F6 ??????????                  resb 5
+   118 000001FB <res 14h>                   resb 20
+   119 0000020F ????????????                times 3 resw 1

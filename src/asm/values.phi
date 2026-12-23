@@ -439,7 +439,7 @@ phi.AsmValues:Library
 			return;
 		;;
 		while int i: AsmLex.tok_len - 1; i >= 0; i--;
-			n is (n << 8) | (AsmLex.t:(AsmLex.tok_start + i) as u64);
+			n is (n << 8) | (AsmLex.words:i as u64);
 		;;
 		v.c is n as i64;
 	[end]
