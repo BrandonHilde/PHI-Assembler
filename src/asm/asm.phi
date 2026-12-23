@@ -7,7 +7,7 @@
 #       ... AsmCode.image                              # the bytes
 #   ;;
 #   else
-#       ... AsmReport.text                             # what's wrong, a line each
+#       ... AsmReport.text[]                           # what's wrong, a line each
 #   ;;
 #
 # The text has to have a zero after its last byte. One assembly at a time: everything's in classes.
@@ -95,6 +95,7 @@ phi.Asm:Library
 		call Undefined;
 		if AsmReport.errors > 0 return false;
 		call AsmCode.Settle;
+		if AsmReport.errors > 0 return false;
 		if format is FLAT
 			call AsmFlat.Place;
 		;;

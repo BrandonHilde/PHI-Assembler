@@ -1,0 +1,33 @@
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  flat.asm
+Output file:  flat.out
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000016  size
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+            7C00              7C00  boot
+            7C50              7C50  start
+            7C50              7C50  start.again
+            7C55              7C55  ..@5.here
+            7C60              7C60  ..@6.here
+            7CF7              7CF7  start.done
+            7D40              7D40  long_mode
+            7DA0              7DA0  later
+
+---- Section .data ------------------------------------------------------------
+
+Real              Virtual           Name
+            8004              8004  value_five
+            80A8              80A8  table
+            80B8              80B8  table.pointer
+

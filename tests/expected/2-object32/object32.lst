@@ -1,0 +1,60 @@
+     1                                  ; an elf32 object: every way an address can be used, from its own section, another and outside
+     2                                  bits 32
+     3                                  section .text align=16
+     4                                  extern ext_b, ext_a
+     5                                  global zed
+     6                                  global alpha
+     7                                  five equ 5
+     8                                  start:
+     9 00000000 B801000000              	mov eax, 1
+    10                                  .loop:
+    11 00000005 EBFE                    	jmp .loop
+    12 00000007 E8(00000000)            	call ext_a
+    13 0000000C E8(00000000)            	call zed
+    14 00000011 E9(00000000)            	jmp zed
+    15 00000016 0F84(00000000)          	jz zed
+    16 0000001C A1[00000000]            	mov eax, dword [dat]
+    17 00000021 B8[00000000]            	mov eax, dat
+    18 00000026 BB[33000000]            	mov ebx, alpha
+    19 0000002B 68[00000000]            	push dat
+    20 00000030 A0[00000000]            	mov al, [abs dat]
+    21 00000035 90                      ..@spec: nop
+    22 00000036 B837000000              	mov eax, endd - dat
+    23 0000003B EBC3                    	jmp start
+    24                                  section .t0 progbits alloc exec nowrite align=1
+    25 00000000 C3                      zed: ret
+    26                                  later_equ equ dat + 4
+    27 00000001 [04000000]              	dd later_equ
+    28                                  section .data align=16
+    29 00000000 [00000000]-             dat: dd dat, alpha, ext_a, zed, 0
+    29 00000004 [33000000]-        
+    29 00000008 [00000000]-        
+    29 0000000C [00000000]00000000 
+    30 00000014 [00000000]-             	dd dat, ext_a
+    30 00000018 [00000000]         
+    31 0000001C 00000000                	dd dat - $$
+    32 00000020 (E0FFFFFF)              	dd zed - $
+    33 00000024 DCFFFFFF(DCFFFFFF)-     	dd dat - $, ext_a - $, start - $ + 4
+    33 0000002C (E0FFFFFF)         
+    34 00000030 [0000]                  	dw dat
+    35 00000032 01                      	db 1
+    36 00000033 05000000                alpha: dd 5
+    37                                  endd:
+    38 00000037 01000000                glob2: dd 1
+    39                                  global glob2
+    40 0000003B 05                      db 5
+    41 0000003C 8B83[00000000]          mov eax,[ebx+dat]
+    42 00000042 A0[00000000]            mov al,[dat]
+    43 00000047 66C705[00000000]05-     mov word [dat], 5
+    43 0000004F 00                 
+    44 00000050 66B8[0000]              mov ax, dat
+    45 00000054 C683[00000000]07        mov byte [ebx+dat], 7
+    46                                  global glob2
+    47                                  section .bss
+    48 00000000 <res 10h>               r: resd 4
+    49                                  section .comment
+    50 00000000 6D61646520627900            db 'made by', 0
+    51                                  section .odd write
+    52 00000000 [00000000]                  dd dat
+    53                                  section .more align=32 exec
+    54 00000000 90                          nop

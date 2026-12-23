@@ -15,6 +15,7 @@ struct.AsmListed
 	int stop_off;
 	int stop_before;
 	int unit;                # a times or an align: the bytes that are repeated
+	bln reserve;             # resb and its like: there are no bytes to show
 }
 
 phi.AsmListing:Library
@@ -22,6 +23,7 @@ phi.AsmListing:Library
 	bln wanted: false;
 	AsmListed lines[];
 	int unit: 0;                     # set by a line that repeats something
+	bln reserve: false;              # set by a line that leaves room
 	u8 made[];                       # the listing
 	int mark[];                      # for each byte of the image, 1 + the number that starts there
 
@@ -41,6 +43,7 @@ phi.AsmListing:Library
 		n.off is AsmCode.code.len + AsmCode.bias;
 		n.before is AsmCode.last;
 		unit is 0;
+		reserve is false;
 	[end]
 
 	[After]
@@ -57,6 +60,7 @@ phi.AsmListing:Library
 		n.stop_off is AsmCode.code.len + AsmCode.bias;
 		n.stop_before is AsmCode.last;
 		n.unit is unit;
+		n.reserve is reserve;
 	[end]
 
 	# ---------------------------------------------------------------- writing it
@@ -166,6 +170,34 @@ phi.AsmListing:Library
 		;;
 		bln first: true;
 		int times: 0;
+		if n.reserve and stop > start            # ???? for each byte, or <res 10h> for more than 8
+			call To: 7;
+			call Hex: start 8;
+			call To: 16;
+			int room: stop - start;
+			if room <= 8
+				call To: 16;
+				while int q: 0; q < room * 2; q++;
+					call Put: '?';
+				;;
+			;;
+			else
+				str words: '<res ';
+				int size: words.len;
+				while int w: 0; w < size; w++;
+					call Put: words:w as int;
+				;;
+				int needed: 1;
+				while needed < 8 and (room >> (needed * 4)) is not 0
+					needed++;
+				;;
+				call Hex: room needed;
+				call Put: 'h';
+				call Put: '>';
+			;;
+			call To: 35;
+			stop is start;
+		;;
 		if n.unit > 0 and stop > start
 			times is (stop - start) / n.unit;
 			stop is start + n.unit;

@@ -1,6 +1,6 @@
 # PHI Assembler: the plan
 
-Written 2026-12-22. Nothing here is built yet.
+Written 2026-12-22, and kept up to date as it's built. Stages 1 to 4 are done: see [The order](#the-order).
 
 PHI's compiler writes x86 assembly as text and runs NASM to turn it into machine code. PHI Assembler
 (the command is `phiasm`) does NASM's part, and is itself a PHI program. NASM stays: which of the two
@@ -88,8 +88,8 @@ NASM 3.02 on the M1 Mac, a few at once, so the times are rough:
 | the browser, linux64 | 909,277 | 14 s | about 29 minutes (noted 2026-12-19, not timed again) |
 
 `-Ox` makes each jump as short as it can by assembling the whole file again until nothing changes: the
-first row's took 29 of those passes. `phiasm` reads the text once, and goes round again over only the pieces
-whose size isn't settled.
+first row's took 29 of those passes, and bigger programs take over 100. `phiasm` reads the text once or twice, and
+goes round again over only the pieces whose size isn't settled.
 
 **The goal:** `-Ox`'s bytes in less time than `-O1` takes, for each of these. It's a goal and not a promise
 until stage 6 has timed it.
@@ -102,23 +102,23 @@ text ─▶ macros ─▶ lines ─▶ instructions ─▶ pieces ─▶ layout 
                        instruction table
 ```
 
-1. **Macros** (`macros.phi`): the text a line at a time, with macros written out. The file is read in parts,
-   not kept whole.
+1. **Macros** (`macros.phi`): the text a line at a time, with macros written out. The text is kept in memory,
+   since labels are named in it.
 2. **Lines** (`lines.phi`, `values.phi`): a label, prefixes, a name, operands. A value is a number, or a label
    plus a number, or something to work out once the labels have places (`$ - $$`, `a - b`).
-3. **Instructions** (`encode.phi`, `table.phi`): the table has a row of text for each form, such as
+3. **Instructions** (`x86.phi`, `table.phi`): the table has a row of text for each form, such as
    `'add rm32 imm8s 83 /0 ib'`, read when it starts. (Tried with PHI 1.2.1: 800 rows build for every system but
    PHI OS, which wasn't tried, and the program starts, reads them and ends in about 2 ms.) The rows for one
    instruction are in the order NASM prefers them, since many can be written two ways: `mov eax, ebx` is
    `89 D8` and not `8B C3`.
-4. **Pieces** (`pieces.phi`): code whose size is known goes straight into its section's bytes. What isn't
+4. **Pieces** (`code.phi`): code whose size is known goes straight into its section's bytes. What isn't
    settled (a jump to a label further on, a number that depends on one, an `align`, a `times`) is
    a piece of its own, with its smallest size.
-5. **Layout** (`layout.phi`): go through the pieces in order, giving each an address and deciding its size
+5. **Layout** (`code.phi`): go through the pieces in order, giving each an address and deciding its size
    afresh, until a pass changes nothing. In a pass, a label behind has this pass's address and a label ahead has
    the last pass's; in the first pass, a jump ahead is taken to be short. That's NASM's rule (see
-   [below](#which-jumps-are-short)). If it hasn't settled after 100 passes, go on with pieces only allowed to grow, which
-   always ends.
+   [below](#which-jumps-are-short)). If it hasn't settled after 1,000 passes, about where NASM gives up, go on with pieces
+   only allowed to grow. What still hasn't after 1,000 more is a mistake, given with its line.
 6. **Writers** (`flat.phi`, `elf.phi`, `listing.phi`, `map.phi`).
 
 None of these open files or print. `phiasm.phi` does that around them, so an editor or a PHI OS program can
@@ -137,8 +137,10 @@ Each of these was seen in NASM 3.02's output, and each is easy to get wrong:
 - `add eax, 1000` has a form of its own for `eax`; `add eax, 5` uses the short number instead. `shl eax, 1`,
   `xchg eax, ebx` and `mov eax, [0x1234]` have short forms too.
 - `align 8` in code is filled with `90`, one byte at a time.
-- In an ELF object, an address in the same section or another one is given from the section's start, and one
-  of a `global` or `extern` label from the label.
+- In an ELF object, an address is given from the start of its section, even a `global` label's. Only an `extern`
+  one is given from the label.
+- The parameters of a macro end at each comma that isn't in quotes or `{}`. Brackets don't keep one, so `m [a, b]`
+  has two, and an empty one at the end isn't there.
 
 ### Which jumps are short
 
@@ -154,8 +156,29 @@ A jump can become short again when code before an `align` grows, which is what t
 program left is one where NASM goes round 1,005 times and stops with `unable to find valid values for all
 labels`. `phiasm` builds that one, by step 5's last sentence.
 
-The model had jumps only. A number whose size depends on a label (`push b - a`, `[ebp + SIZE]` with `SIZE`
-further on) is decided the same way in the plan, and hasn't been tried.
+The model had jumps only. What `phiasm` had to do besides, found by comparing NASM's passes with its own:
+
+- **The first pass sets where the rest end up**, so a name that isn't known yet has to be taken as NASM takes it. As
+  an instruction's number, it's the smallest there is (`add eax, LATER` is 3 bytes in that pass). In an address it's
+  all 4 bytes. `later - later2` is a small number, since what isn't known cancels. `section.NAME.start` isn't known
+  either.
+- **An `equ` has the value it had when its line was last gone past**, so one used before its line is a pass behind.
+- **`[rel 5]`** is one length in the first pass and another after it.
+- **Over 100 passes is ordinary.** Making pieces only grow after 100 was wrong for 21 of 73 programs of 1 to 3 MB.
+
+### Where NASM is not followed
+
+`phiasm` refuses what NASM warns about and then loses or cuts short: code or data in `.bss`, `[byte ebx + 500]`,
+memory with no size said (`inc [ebx]`), and `dd` with nothing after it. Other than that, where both take a program and
+make different things of it, it's one of these, all found by `tools/broken.py`:
+
+- **`-label` in a flat file**, with nothing for it to be taken away from. NASM leaves `org` out of it. `phiasm` gives
+  the number it says.
+- **Code before any `section` line in an object.** NASM puts `.text` after the other sections. `phiasm` puts it first.
+- **`.name:` before any other label in an object.** NASM's symbol for it has the last label of the whole file in
+  front. `phiasm`'s has nothing.
+
+The last two change an object's bytes but not what a linker makes of it.
 
 ## In PHI
 
@@ -192,14 +215,25 @@ Each stage ends with something that can be shown to work.
 | Stage | What | Done when |
 |---|---|---|
 | 0. The checker | the corpus, `check.py`, the survey above as a script | the corpus covers every test on every x86 system |
-| 1. First programs | macros, lines, values, data, sections, layout, and the commonest 50 instructions | a hello program for linux and linux64 is the same file as NASM's, and runs |
-| 2. Ordinary programs | the rest of 32- and 64-bit code, x87 and SSE; errors with their lines | every Linux and Windows program in the corpus is the same, the browser among them |
-| 3. Kernels | 16-bit code, far jumps, control registers, `lgdt`, `o32`; boot sectors | every kernel and 16-bit program is the same, and PHI OS starts |
-| 4. Libraries and debugging | ELF objects, the listing, the map | every `.philib` and `.pdb` is the same, and `phi test` says where a hung program was |
+| 1. First programs (done) | macros, lines, values, data, sections, layout, and the commonest 50 instructions | a hello program for linux and linux64 is the same file as NASM's, and runs |
+| 2. Ordinary programs (done) | the rest of 32- and 64-bit code, x87 and SSE; errors with their lines | every Linux and Windows program in the corpus is the same, the browser among them |
+| 3. Kernels (done, but for starting PHI OS) | 16-bit code, far jumps, control registers, `lgdt`, `o32`; boot sectors | every kernel and 16-bit program is the same, and PHI OS starts |
+| 4. Libraries and debugging (written; the `phi` end is checked in stage 5) | ELF objects, the listing, the map | every `.philib` and `.pdb` is the same, and `phi test` says where a hung program was |
 | 5. In `phi` | `--assembler`, and `both` | all of [How it's checked](#how-its-checked) passes on Linux, Windows and the Mac |
 | 6. Speed, and other people's code | timing and memory; AVX, AVX2, FMA, BMI, AES, SHA and the rest of the general instructions, for `asm.` blocks | the goals above are met, or the plan says by how much not; the form tests cover the new ones |
 | 7. In a release | `phiasm` in each system's `.zip`; PHI's README, getting-started and architecture pages; the default | a computer with neither NASM nor .NET builds and runs a program from the `.zip` |
 | 8. On PHI OS | `PHIASM.BIN`: 8.3 names, 32 bits, a program's memory there | PHI OS assembles a program and runs it |
+
+**What's been checked** (2026-12-22, NASM 3.02 at `-Ox`, on the M1 Mac):
+
+| | |
+|---|---|
+| programs, kernels and boot sectors up to 9.5 MB of text | 1,903, all the same |
+| the 10 larger ones, up to PHI OS's browser at 42 MB | assembled, and being compared: NASM takes up to half an hour for one |
+| objects from building six of the code library's libraries | 18, all the same |
+| listings and maps of a sample of the programs | 292, all the same but for macros' lines, which are shown filled in |
+| instructions with many operands, 16, 32 and 64 bits | 50,767 lines NASM takes: none with other bytes; 8,874 refused, about half of them for memory with no size said, and others for a size that isn't the instruction's (`addpd xmm0, dword [ebx]`) |
+| `phiasm` built by `phi` with `phiasm` as its NASM (`PHI_NASM`), for Linux and Windows, 32 and 64 bits | the same four programs as with NASM |
 
 Stage 1 has layout in it on purpose: everything after it depends on NASM's jumps being matched.
 

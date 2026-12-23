@@ -6,22 +6,33 @@ phi.AsmReport:Library
 	int most: 50;                   # messages kept: past these, one mistake is making the rest
 
 	str file: '';                   # the file's name as it was given
-	str text: '';
+	u8 text[];                       # the messages (an array: see docs/phi-notes.md, "A class's str")
 	int errors: 0;
+
+	[Say: str words;]
+		int length: words.len;
+		while int i: 0; i < length; i++;
+			text++ words:i as u8;
+		;;
+	[end]
 
 	[Clear: ptr<u8> name: 0;]
 		file is name;
-		text is '';
+		text.len is 0;
 		errors is 0;
 	[end]
 
 	[Error: int line: 0; str what;]
 		errors++;
 		if errors <= most
-			text++ file ':' line ': error: ' what '\n';
+			call Say: file;
+			call Say: (':' line ': error: ');
+			call Say: what;
+			call Say: '\n';
 		;;
 		if errors is most + 1
-			text++ file ': more errors than these ' most '\n';
+			call Say: file;
+			call Say: (': more errors than these ' most '\n');
 		;;
 	[end]
 }

@@ -20,6 +20,7 @@ struct.AsmOperand
 	int override;            # fs: and the like: that register
 	bln rel;
 	bln absolute;
+	int reach;               # the bytes its offset was said to be, inside the brackets, or 0
 	int state;               # KNOWN, LABEL or OPEN: what its value is
 	i64 number;              # when it's KNOWN
 	u64 can;                 # a bit for each operand type of the table's it can be
@@ -575,7 +576,10 @@ phi.AsmX86:Library
 				;;
 			;;
 			if o.base is 0 and o.index is 0
-				can is can | (Bit: T_OFFS);
+				# (64-bit code has it for all 8 bytes, or for 4 after a32: [5] alone is the other form)
+				if mode is not 64 or ((o.reach is 8 or (ToldAddress) is 4) and not (Relative: o))
+					can is can | (Bit: T_OFFS);
+				;;
 			;;
 			o.can is can;
 			return;
@@ -1132,7 +1136,7 @@ phi.AsmX86:Library
 					near is near - 0x10000;
 				;;
 			;;
-			call Distance: o near rm is 6 2;
+			if not (Distance: o near (rm is 6) 2) return false;
 			return true;
 		;;
 
@@ -1216,23 +1220,37 @@ phi.AsmX86:Library
 				more is more - 0x100000000;
 			;;
 		;;
-		call Distance: o more (base & 7) is 5 4;
+		if not (Distance: o more ((base & 7) is 5) 4) return false;
 	[end: true]
 
 	# no number after the registers, one byte, or all of it
 	[Distance: ptr<AsmOperand> o: 0; i64 number: 0; bln needs_one: false; int whole: 0;]
+		if o.reach is 1                          # [byte ebx + 5]: that size and no other
+			if o.state is LABEL or (o.state is KNOWN and (number < -128 or number > 127))
+				complaint is 'the number in the address doesn\'t fit in the byte it\'s said to be';
+				return false;
+			;;
+			ea_mod is 1;
+			ea_width is 1;
+			return true;
+		;;
+		if o.reach is not 0
+			ea_mod is 2;
+			ea_width is whole;
+			return true;
+		;;
 		if o.state is KNOWN and number is 0 and not needs_one
 			ea_mod is 0;
-			return;
+			return true;
 		;;
 		if o.state is KNOWN and number >= -128 and number <= 127
 			ea_mod is 1;
 			ea_width is 1;
-			return;
+			return true;
 		;;
 		ea_mod is 2;
 		ea_width is whole;
-	[end]
+	[end: true]
 
 	# ---------------------------------------------------------------- instructions that wait
 

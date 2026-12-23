@@ -646,6 +646,7 @@ phi.AsmValues:Library
 			;;
 			if not n.captured or n.kept_c is not c or n.kept_place is not place
 				moved is true;
+				moved_line is n.line;
 			;;
 			n.kept_c is c;
 			n.kept_place is place;
@@ -655,6 +656,7 @@ phi.AsmValues:Library
 	[end: i]
 
 	bln moved: false;                # one of them changed
+	int moved_line: 0;               # where the last one that did is
 
 	[Inside: AsmValue v;]
 		if v.tree is not 0

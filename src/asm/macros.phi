@@ -29,6 +29,9 @@ struct.AsmMacro
 	int stop;
 	bln plain;               # nothing in it to fill in
 	bln gone;                # %unmacro
+	bln rest;                # 1-2+: the last parameter takes all that's left, commas and all
+	int stands;              # where its first default is in AsmMacros.stand_text, and how many it has
+	int stand_count;
 }
 
 struct.AsmDefine
@@ -62,6 +65,8 @@ phi.AsmMacros:Library
 		states.len is 0;
 		any is false;
 		made.len is 0;
+		stand_text.len is 0;
+		stand_len.len is 0;
 		AsmLex.expansions is 0;
 		while int i: 0; i < 256; i++;
 			letters:i is false;
@@ -339,9 +344,11 @@ phi.AsmMacros:Library
 
 	int least: 0;                    # how many parameters: what Counts read
 	int most: 0;
+	bln rest: false;
 
-	# 2, 1-4 or 1-* after a macro's name
+	# 2, 1-4, 1-* or 1-2+ after a macro's name
 	[Counts]
+		rest is false;
 		least is 0;
 		most is 1000;
 		call AsmLex.Next;
@@ -359,6 +366,10 @@ phi.AsmMacros:Library
 			if AsmLex.tok is AsmLex.NUMBER
 				most is (AsmLex.tok_number & 0xFFFF) as int;
 			;;
+		;;
+		if AsmLex.t:(AsmLex.p) is '+'
+			rest is true;
+			AsmLex.p++;
 		;;
 	[end]
 
@@ -426,6 +437,19 @@ phi.AsmMacros:Library
 		;;
 		macros:m.least is least;
 		macros:m.most is most;
+		macros:m.rest is rest;
+		macros:m.stands is stand_text.len;
+		if AsmLex.t:(AsmLex.p) is '.'                    # .nolist
+			call AsmLex.Next;
+		;;
+		call Replace;                            # (a default is what its names stand for now)
+		call Split: AsmLex.t AsmLex.p (Rest: AsmLex.p);
+		while int g: 0; g < given_text.len; g++;
+			stand_text++ given_text:g;
+			stand_len++ given_len:g;
+		;;
+		macros:m.stand_count is given_text.len;
+		call FromFile;
 		macros:m.text is AsmLex.t;
 		bln more: (AsmLex.EndLine);
 		macros:m.first is AsmLex.p;
@@ -725,6 +749,85 @@ phi.AsmMacros:Library
 
 	# ---------------------------------------------------------------- a macro called
 
+	ptr<u8> given_text[];            # the parameters Split found
+	int given_len[];
+	int given_at[];                  # where each starts in the text, and where the last ends
+	int given_end: 0;
+	bln given_braces: false;         # one was in {}
+
+	ptr<u8> stand_text[];            # the defaults of every macro
+	int stand_len[];
+
+	# A macro's parameters, from i up to stop. As NASM has it: only quotes and {} keep a comma from
+	# ending one, {} around a whole one aren't part of it, and an empty one at the end isn't there.
+	[Split: ptr<u8> s: 0; int from: 0; int stop: 0;]
+		given_text.len is 0;
+		given_len.len is 0;
+		given_at.len is 0;
+		given_braces is false;
+		int i: from;
+		while i < stop and (AsmLex.kinds:(s:i) & AsmLex.BLANK) is not 0
+			i++;
+		;;
+		if i >= stop return;
+		int inside: 0;
+		int deep: 0;
+		int start: i;
+		while i <= stop
+			int c: ',';
+			if i < stop
+				c is s:i;
+			;;
+			else
+				inside is 0;
+				deep is 0;
+			;;
+			if inside is not 0
+				if c is inside
+					inside is 0;
+				;;
+			;;
+			elif c is '\'' or c is '"' or c is '`'
+				inside is c;
+			;;
+			elif c is '{'
+				deep++;
+			;;
+			elif c is '}'
+				deep--;
+			;;
+			elif c is ',' and deep is 0
+				int first: start;
+				int last: i;
+				while first < last and (AsmLex.kinds:(s:first) & AsmLex.BLANK) is not 0
+					first++;
+				;;
+				while last > first and (AsmLex.kinds:(s:(last - 1)) & AsmLex.BLANK) is not 0
+					last--;
+				;;
+				if i >= stop and first is last break;            # (an empty one at the end)
+				given_end is last;
+				if last - first >= 2 and s:first is '{' and s:(last - 1) is '}'
+					given_braces is true;
+					first++;
+					last--;
+				;;
+				given_text++ s + first;
+				given_len++ last - first;
+				given_at++ first;
+				start is i + 1;
+			;;
+			i++;
+		;;
+	[end]
+
+	# is there a macro with the name AsmLex is on?
+	[Known]
+		while int m: macros.len - 1; m >= 0; m--;
+			if macros:m.hash is AsmLex.tok_hash and not macros:m.gone and (Same: macros:m.name macros:m.len AsmLex.t + AsmLex.tok_start AsmLex.tok_len) return true;
+		;;
+	[end: false]
+
 	# is AsmLex's NAME token a macro? Then what it makes is read next, and the line's done.
 	[Called]
 		if not letters:(AsmLex.t:(AsmLex.tok_start)) return false;
@@ -740,57 +843,12 @@ phi.AsmMacros:Library
 		;;
 		if found < 0 return false;
 
-		# its parameters
-		int starts[];
-		int stops[];
-		call Skip;
-		int i: AsmLex.p;
-		ptr<u8> s: AsmLex.t;
-		int stop: (Rest: i);
-		if i < stop
-			int inside: 0;
-			int deep: 0;
-			int start: i;
-			while i <= stop
-				int c: ',';
-				if i < stop
-					c is s:i;
-				;;
-				if inside is not 0 and i < stop
-					if c is inside
-						inside is 0;
-					;;
-				;;
-				elif c is '\'' or c is '"' or c is '`'
-					inside is c;
-				;;
-				elif c is '[' or c is '('
-					deep++;
-				;;
-				elif c is ']' or c is ')'
-					deep--;
-				;;
-				elif c is ',' and (deep is 0 or i is stop)
-					int from: start;
-					int to: i;
-					while from < to and (AsmLex.kinds:(s:from) & AsmLex.BLANK) is not 0
-						from++;
-					;;
-					while to > from and (AsmLex.kinds:(s:(to - 1)) & AsmLex.BLANK) is not 0
-						to--;
-					;;
-					starts++ from;
-					stops++ to;
-					start is i + 1;
-				;;
-				i++;
-			;;
-		;;
+		call Split: AsmLex.t AsmLex.p (Rest: AsmLex.p);
 
 		# of those with the name, the one that takes this many
 		int takes_it: -1;
 		while int k: macros.len - 1; k >= 0; k--;
-			if macros:k.hash is hash and not macros:k.gone and (Same: macros:k.name macros:k.len name length) and starts.len >= macros:k.least and starts.len <= macros:k.most
+			if macros:k.hash is hash and not macros:k.gone and (Same: macros:k.name macros:k.len name length) and given_text.len >= macros:k.least and (given_text.len <= macros:k.most or macros:k.rest)
 				takes_it is k;
 				break;
 			;;
@@ -800,7 +858,7 @@ phi.AsmMacros:Library
 			while int q: 0; q < length; q++;
 				called++ name:q as chr;
 			;;
-			call Problem: ('the macro ' called ' doesn\'t take ' starts.len ' parameters');
+			call Problem: ('the macro ' called ' doesn\'t take ' given_text.len ' parameters');
 			return true;
 		;;
 		ptr<AsmMacro> macro: addr macros:takes_it;
@@ -810,6 +868,20 @@ phi.AsmMacros:Library
 			call FromFile;
 			call Push: macro.text macro.first macro.stop 0;
 			return true;
+		;;
+		if given_text.len > macro.most           # the last one takes them all
+			int final: macro.most - 1;
+			if final < 0 or given_braces
+				call Problem: 'more parameters after one in braces, for a macro whose last takes the rest';
+				return true;
+			;;
+			given_len:final is given_end - given_at:final;
+			given_text.len is macro.most;
+		;;
+		while given_text.len < macro.least + macro.stand_count and given_text.len < macro.most
+			int stand: macro.stands + given_text.len - macro.least;
+			given_text++ stand_text:stand;
+			given_len++ stand_len:stand;
 		;;
 		u8 made_text[];
 		int b: macro.first;
@@ -846,15 +918,16 @@ phi.AsmMacros:Library
 			;;
 			if which is 0
 				str number: '';
-				number is starts.len;
+				number is given_text.len;
 				int digits: number.len;
 				while int g: 0; g < digits; g++;
 					made_text++ number:g as u8;
 				;;
 			;;
-			elif which <= starts.len
-				while int h: starts:(which - 1); h < stops:(which - 1); h++;
-					made_text++ s:h;
+			elif which <= given_text.len
+				ptr<u8> value: given_text:(which - 1);
+				while int h: 0; h < given_len:(which - 1); h++;
+					made_text++ value:h;
 				;;
 			;;
 		;;

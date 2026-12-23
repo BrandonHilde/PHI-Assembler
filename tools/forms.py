@@ -15,15 +15,15 @@ PHIASM = os.environ.get('PHIASM', os.path.join(HERE, 'build/macos/phiasm'))
 
 OPERANDS = {
     16: ['al', 'cl', 'bh', 'ax', 'cx', 'dx', 'si', 'eax', 'ebx', 'esp', 'ds', 'es', 'cs', 'fs', 'cr0', 'st0', 'st3', 'xmm0', 'xmm5',
-         '[bx]', '[bp]', '[bx+si+5]', '[0x1234]', '[eax+4]', '[es:di]',
+         '[bx]', '[bp]', '[bx+si+5]', '[0x1234]', '[eax+4]', '[es:di]', '[byte bx]', '[word bp+5]', '[dword 5]',
          'byte [bx]', 'word [bx]', 'dword [bx]', 'qword [bx]', 'tword [bx]', 'oword [bx]', 'far [bx]', 'dword [here]', 'word [here+2]',
          '1', '5', '-1', '200', '0x1234', '0xFFFF', '0xFFFFFFFF', '-128', '-129', 'here', 'later', 'byte 5', 'word 5', 'dword 5', 'here-start', 'strict word 5'],
     32: ['al', 'cl', 'bh', 'ax', 'cx', 'dx', 'si', 'eax', 'ebx', 'esp', 'ebp', 'ds', 'es', 'cs', 'fs', 'cr3', 'dr7', 'st0', 'st3', 'to st2', 'xmm0', 'xmm5',
-         '[ebx]', '[ebp]', '[esp+4]', '[0x1234]', '[ebx*2]', '[eax+ecx*4+500]', '[bx]', '[ds:ebx]', '[fs:0]',
+         '[ebx]', '[ebp]', '[esp+4]', '[0x1234]', '[ebx*2]', '[eax+ecx*4+500]', '[bx]', '[ds:ebx]', '[fs:0]', '[byte ebx]', '[dword ebp+5]', '[word 5]',
          'byte [ebx]', 'word [ebx]', 'dword [ebx]', 'qword [ebx]', 'tword [ebx]', 'oword [ebx]', 'far [ebx]', 'dword [here]', 'byte [ebx-128]',
          '1', '5', '-1', '200', '0x1234', '0xFFFF', '0xFFFFFFFF', '-128', '-129', '0xFFFFFF80', '0xFF80', 'here', 'later', 'byte 5', 'word 5', 'dword 5', 'here-start', 'strict dword 5'],
     64: ['al', 'cl', 'bh', 'sil', 'r8b', 'ax', 'cx', 'dx', 'r9w', 'eax', 'ebx', 'r10d', 'rax', 'rbx', 'rsp', 'r12', 'r13', 'ds', 'fs', 'cr3', 'cr8', 'dr7', 'st0', 'st3', 'xmm0', 'xmm5', 'xmm12',
-         '[rbx]', '[rbp]', '[rsp+4]', '[0x1234]', '[rbx*2]', '[rax+r9*4+500]', '[r13]', '[r12+8]', '[ebx]', '[fs:0]', '[rel here]', '[abs here]',
+         '[rbx]', '[rbp]', '[rsp+4]', '[0x1234]', '[rbx*2]', '[rax+r9*4+500]', '[r13]', '[r12+8]', '[ebx]', '[fs:0]', '[rel here]', '[abs here]', '[byte rbx]', '[dword rbp+5]', '[dword 5]', '[qword here]', '[qword abs 0x123456789A]',
          'byte [rbx]', 'word [rbx]', 'dword [rbx]', 'qword [rbx]', 'tword [rbx]', 'oword [rbx]', 'far [rbx]', 'dword [rel later]', 'qword [r8*8+rbx-128]',
          '1', '5', '-1', '200', '0x1234', '0xFFFF', '0x7FFFFFFF', '0x80000000', '0xFFFFFFFF', '0x123456789A', '-128', '-129', '0xFFFFFF80', '0xFFFFFFFFFFFFFF80', '-0x80000000', '-0x80000001',
          'here', 'later', 'byte 5', 'word 5', 'dword 5', 'qword 5', 'here-start', 'strict dword 5', 'dword here', 'qword here'],

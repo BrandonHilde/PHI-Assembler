@@ -18,6 +18,7 @@ phi.AsmLines:Library
 
 	[Problem: str what;]
 		call AsmReport.Error: AsmLex.line what;
+		AsmLex.tok is AsmLex.END;                # (one mistake a line)
 	[end]
 
 	# the rest of the line is something nobody asked for
@@ -83,9 +84,13 @@ phi.AsmLines:Library
 			call Finished;
 			return false;
 		;;
-		if not colon and AsmLex.tok is AsmLex.NAME
-			# (a word nobody knows, with something after it, is an instruction misspelled)
-			if (AsmWords.Of) is 0
+		if not colon and AsmLex.tok is not AsmLex.END
+			# (a word nobody knows, with an operand after it, is an instruction misspelled)
+			int next: 0;
+			if AsmLex.tok is AsmLex.NAME
+				next is (AsmWords.Of) >> 16;
+			;;
+			if next is not AsmWords.INSTRUCTION and next is not AsmWords.DIRECTIVE and next is not AsmWords.PREFIX and not (AsmMacros.any and (AsmMacros.Known))
 				str name: '';
 				while int i: 0; i < length; i++;
 					name++ AsmLex.t:(start + i) as chr;
@@ -142,6 +147,7 @@ phi.AsmLines:Library
 		if kind is AsmWords.DIRECTIVE
 			if number <= AsmWords.DQ
 				if AsmCode.section is 0 call AsmCode.Enter: '.text' 5;
+				if (Roomless) return;
 				call Data: number;
 				return;
 			;;
@@ -153,10 +159,18 @@ phi.AsmLines:Library
 		call Problem: ('\'' word '\' isn\'t an instruction this assembler knows');
 	[end]
 
+	# the section's bytes aren't in the file, so code or data in it would be lost
+	[Roomless]
+		if not AsmCode.sections:(AsmCode.section).room return false;
+		call Problem: 'this section only has room in it (resb and the like): what\'s written here wouldn\'t be in the file';
+	[end: true]
+
 	# ---------------------------------------------------------------- instructions
 
 	[Instruction: int name: 0;]
 		if AsmCode.section is 0 call AsmCode.Enter: '.text' 5;
+		int wrong: AsmReport.errors;
+		if (Roomless) return;
 		call AsmLex.Next;
 		int count: 0;
 		bln waits: false;                # its length depends on a label
@@ -167,7 +181,7 @@ phi.AsmLines:Library
 				return;
 			;;
 			ptr<AsmOperand> o: addr AsmX86.operands:count;
-			if not (Operand: o) return;
+			if not (Operand: o) or AsmReport.errors > wrong return;
 			call AsmX86.Can: o;
 			if o.state is AsmX86.OPEN
 				waits is true;
@@ -414,12 +428,7 @@ phi.AsmLines:Library
 			;;
 			call AsmLex.Next;
 		;;
-		if reach is 4 and AsmX86.mode is not 32
-			AsmX86.prefixes is AsmX86.prefixes | (1 << AsmWords.A32);
-		;;
-		if reach is 2 and AsmX86.mode is 32
-			AsmX86.prefixes is AsmX86.prefixes | (1 << AsmWords.A16);
-		;;
+		o.reach is reach;
 		call AsmValues.Clear: o.value;
 		bln minus: false;
 		AsmValues.in_address is true;
@@ -463,6 +472,25 @@ phi.AsmLines:Library
 			return false;
 		;;
 		call AsmLex.Next;
+		int wide: AsmX86.mode / 8;
+		int register: o.base | o.index;
+		if register is not 0
+			wide is (AsmX86.AddressSize: o);
+			if reach is not 0 and reach is not 1 and (reach is not wide or wide is 8) and (reach is not 4 or wide is not 8)
+				call Problem: 'the size said in the brackets doesn\'t go with the registers';
+				return false;
+			;;
+		;;
+		elif reach is 4 and wide is 2
+			AsmX86.prefixes is AsmX86.prefixes | (1 << AsmWords.A32);
+		;;
+		elif reach is 2 and wide is 4
+			AsmX86.prefixes is AsmX86.prefixes | (1 << AsmWords.A16);
+		;;
+		elif reach > 1 and reach is not wide and (reach is not 4 or wide is not 8)
+			call Problem: 'an address can\'t be the size said in the brackets here';
+			return false;
+		;;
 		call State: o;
 		# with no registers the number after them is always whole, whatever it turns out to be
 		if o.base is 0 and o.index is 0
@@ -524,7 +552,7 @@ phi.AsmLines:Library
 					continue;
 				;;
 			;;
-			if kind is AsmLex.TEXT and (size is 1 or AsmLex.tok_len > 8 or AsmLex.tok_len > size) and (TextAlone)
+			if kind is AsmLex.TEXT and (size is 1 or AsmLex.tok_len is 0 or AsmLex.tok_len > 8 or AsmLex.tok_len > size) and (TextAlone)
 				call Letters: size;
 				call AsmLex.Next;
 			;;
@@ -718,6 +746,7 @@ phi.AsmLines:Library
 			while i64 i: 0; i < bytes; i++;
 				AsmCode.code++ 0;
 			;;
+			AsmListing.reserve is true;
 			call Finished;
 			return;
 		;;
@@ -770,6 +799,10 @@ phi.AsmLines:Library
 				call Align;
 			;;
 			is AsmWords.GLOBAL AsmWords.EXTERN
+				if AsmLex.tok is not AsmLex.NAME
+					call Problem: 'a name was expected';
+					return;
+				;;
 				while AsmLex.tok is AsmLex.NAME
 					int s: (AsmValues.Named);
 					if which is AsmWords.GLOBAL
@@ -832,20 +865,40 @@ phi.AsmLines:Library
 	[end]
 
 	# section NAME, with align=, follows= and the ELF ones after it
+	[Special]
+		str word: '';
+		call AsmLex.Word: word;
+	[end: (word is '.tdata' or word is '.tbss' or word is '.note' or word is '.lrodata' or word is '.ldata' or word is '.lbss' or word is '.init_array' or word is '.fini_array' or word is '.preinit_array')]
+
 	[Section]
 		if AsmLex.tok is not AsmLex.NAME
 			call Problem: 'a section\'s name was expected';
 			return;
 		;;
+		if AsmLex.escaped
+			call Problem: 'a section\'s name can\'t start with a $';
+			return;
+		;;
 		call AsmCode.Enter: AsmLex.t + AsmLex.tok_start AsmLex.tok_len;
 		int s: AsmCode.section;
+		if not flat and (Special)
+			call Problem: 'this section is one a linker treats in a way of its own, which this assembler doesn\'t know';
+			return;
+		;;
 		call AsmLex.Next;
 		while AsmLex.tok is AsmLex.NAME
 			str word: '';
 			call AsmLex.Word: word;
 			call AsmLex.Next;
+			if AsmLex.tok is not '=' and not flat and not AsmCode.sections:s.told
+				AsmCode.sections:s.align is 1;                   # (NASM's way: with a word like exec, only align= says more)
+			;;
 			if AsmLex.tok is '='
 				call AsmLex.Next;
+				if AsmLex.tok is '='
+					call Problem: 'a value was expected after the =';
+					return;
+				;;
 				if word is 'align'
 					i64 multiple: (Settled);
 					if multiple < 1 or multiple > 0x1000000 or (multiple & (multiple - 1)) is not 0
@@ -889,7 +942,10 @@ phi.AsmLines:Library
 					AsmCode.sections:s.room is true;
 				;;
 				is 'alloc'
-					;
+					AsmCode.sections:s.unloaded is false;
+				;;
+				is 'noalloc'
+					AsmCode.sections:s.unloaded is true;
 				;;
 				else
 					call Problem: ('a section can\'t be \'' word '\' here');
@@ -917,11 +973,12 @@ phi.AsmLines:Library
 			int number: what & 0xFFFF;
 			if (what >> 16) is AsmWords.DIRECTIVE and number >= AsmWords.BITS and number <= AsmWords.DEFAULT
 				int calls: AsmLex.expansions;
+				int before: AsmReport.errors;
 				AsmLex.in_brackets is true;
 				call Directive: number;
 				AsmLex.in_brackets is false;
 				AsmLex.expansions is calls;              # (without a macro, unlike the plain form)
-				if AsmLex.tok is AsmLex.END and AsmLex.t:(AsmLex.p) is not ']'
+				if AsmReport.errors is before and AsmLex.t:(AsmLex.p) is not ']'
 					call Problem: 'the ] is missing';
 				;;
 				return;

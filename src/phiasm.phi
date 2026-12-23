@@ -43,6 +43,18 @@ phi.Phiasm:Program
 		;;
 	[end]
 
+	# the messages, a line at a time
+	[Complain]
+		str one: '';
+		while int i: 0; i < AsmReport.text.len; i++;
+			one++ AsmReport.text:i as chr;
+			if AsmReport.text:i is '\n'
+				debug one;
+				one is '';
+			;;
+		;;
+	[end]
+
 	[Extra: str path; ptr<u8> bytes: 0; int length: 0;]
 		if (OS.WriteFile: path bytes length) <= 0
 			debug 'phiasm: can\'t write ' path '\n';
@@ -138,7 +150,7 @@ phi.Phiasm:Program
 		;;
 		AsmListing.wanted is (listing is not '');
 		if not (Asm.Assemble: text length input kind)
-			debug AsmReport.text;
+			call Complain;
 			exit 1;
 		;;
 		if output is ''

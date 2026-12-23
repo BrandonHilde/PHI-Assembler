@@ -23,6 +23,7 @@ struct.AsmSection
 	bln told;                # `align=` was given
 	bln code;                # it's run and not only read
 	bln writes;
+	bln unloaded;            # it's only in the file (.comment)
 	bln room;                # room for data and no data (.bss): it isn't in the file
 	i64 address;             # where it's loaded (a flat file)
 	int image;               # where it starts in AsmCode.image
@@ -165,6 +166,9 @@ phi.AsmCode:Library
 			elif (Called: name length '.rodata')
 				sections:s.align is 4;
 			;;
+			elif (Called: name length '.comment')
+				sections:s.unloaded is true;
+			;;
 			AsmValues.symbols++;
 			int symbol: AsmValues.symbols.len - 1;
 			AsmValues.symbols:symbol.kind is AsmValues.START as u8;
@@ -257,9 +261,12 @@ phi.AsmCode:Library
 		;;
 		passes is 0;
 		bln changed: true;
-		while changed
+		while changed and passes < TRIES * 2
 			passes++;
 			changed is (Pass);
+		;;
+		if changed and AsmReport.errors is 0
+			call AsmReport.Error: unsettled 'this never settles: its value depends on where it is itself';
 		;;
 		AsmValues.first_pass is false;
 		AsmValues.in_layout is false;
@@ -270,6 +277,8 @@ phi.AsmCode:Library
 			;;
 		;;
 	[end]
+
+	int unsettled: 0;                # the line of the last thing that changed
 
 	[Pass]
 		bln first: passes is 1;
@@ -297,6 +306,9 @@ phi.AsmCode:Library
 			;;
 			elif n.kind is TIMES
 				size is (TimesSize: n i);
+				if first and not AsmValues.known
+					call AsmReport.Error: n.line 'the count of a times can\'t depend on a label further on';
+				;;
 			;;
 			else
 				AsmValues.from_piece is i;
@@ -309,10 +321,14 @@ phi.AsmCode:Library
 			if size is not n.size
 				n.size is size;
 				changed is true;
+				unsettled is n.line;
 			;;
 			after:i is prior + size;
 		;;
 		equ is (AsmValues.Capture: equ pieces.len);
+		if AsmValues.moved
+			unsettled is AsmValues.moved_line;
+		;;
 	[end: changed or first or AsmValues.moved]
 
 	[LongSize: ptr<AsmPiece> n: 0;]

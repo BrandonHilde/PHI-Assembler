@@ -238,7 +238,21 @@ phi.AsmLex:Library
 		p is i;
 	[end]
 
-	# 12, 0x1F, 1Fh, 1010b, 0b1010, 17o, 1_000, and 1.5e3 (which is kept as text: a FLOAT)
+	# 1e5, a number with a point though none is written: digits, an e, digits
+	[Exponent: int start: 0; int stop: 0;]
+		int i: start;
+		while i < stop and ((kinds:(t:i) & DIGIT) is not 0 or t:i is '_')
+			i++;
+		;;
+		if i >= stop or (t:i | 32) is not 'e' return false;
+		i++;
+		while i < stop
+			if (kinds:(t:i) & DIGIT) is 0 return false;
+			i++;
+		;;
+	[end: true]
+
+	# 12, 0x1F, 1Fh, 1010b, 0b1010, 17o, 1_000, and 1.5e3 or 1e5 (which is kept as text: a FLOAT)
 	[Number: int start: 0;]
 		ptr<u8> s: t;
 		int i: start;
@@ -272,7 +286,7 @@ phi.AsmLex:Library
 			base is 16;
 			stop--;
 		;;
-		elif s:i is '.'
+		elif s:i is '.' or (Exponent: start stop)
 			call Float: start;
 			return;
 		;;

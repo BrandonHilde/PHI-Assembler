@@ -1,0 +1,162 @@
+     1                                  ; a flat file: each thing phiasm reads, at least once. Compared with NASM's to the byte.
+     2                                  [map symbols flat.map]
+     3                                  %ifndef COUNT
+     4                                  %define COUNT 3
+     5                                  %endif
+     6                                  bits 16
+     7                                  org 0x7C00
+     8                                  %macro twice 1-2 7
+     9                                      mov eax, %1
+    10                                  %%here: cmp eax, %2
+    11                                      jne %%here
+    12                                    %if %0 = 2 && %2 > 100
+    13                                      nop
+    14                                    %else
+    15                                      hlt
+    16                                    %endif
+    17                                  %endmacro
+    18                                  %macro name_it 1
+    19                                      lea si, [value_%1]
+    20                                  %endmacro
+    21                                  section .text
+    22                                  boot:
+    23 00000000 FA                          cli
+    24 00000001 31C0                        xor ax, ax
+    25 00000003 8ED8                        mov ds, ax
+    26 00000005 8ED0                        mov ss, ax
+    27 00000007 BC007C                      mov sp, 0x7C00
+    28 0000000A 0F0116[B800]                lgdt [table.pointer]
+    29 0000000F 66C3                        o32 ret
+    30 00000011 EA[5000]0800                jmp far 0x08:start
+    31 00000016 66EA[50000000]0800          jmp dword 0x08:start
+    32 0000001E E8DFFF                      call near boot
+    33 00000021 F3A4                        rep movsb
+    34 00000023 26AC                        es lodsb
+    35 00000025 268A05                      mov al, [es:di]
+    36 00000028 E464                        in al, 0x64
+    37                                      name_it five
+    19 0000002A 8D36[0400]          <1>  lea si, [value_%1]
+    38 0000002E 90<rep 22h>                 times 40 - ($ - $$) % 40 db 0x90
+    39                                  use32
+    40                                  start:
+    41                                  .again:
+    42                                      twice 5
+     9 00000050 B805000000          <1>  mov eax, %1
+    10 00000055 83F807              <1> %%here: cmp eax, %2
+    11 00000058 75FB                <1>  jne %%here
+    12                              <1>  %if %0 = 2 && %2 > 100
+    13                              <1>  nop
+    14                              <1>  %else
+    15 0000005A F4                  <1>  hlt
+    16                              <1>  %endif
+    43                                      twice 5, 200
+     9 0000005B B805000000          <1>  mov eax, %1
+    10 00000060 3DC8000000          <1> %%here: cmp eax, %2
+    11 00000065 75F9                <1>  jne %%here
+    12                              <1>  %if %0 = 2 && %2 > 100
+    13 00000067 90                  <1>  nop
+    14                              <1>  %else
+    15                              <1>  hlt
+    16                              <1>  %endif
+    44 00000068 74E6                        jz .again
+    45 0000006A 0F8487000000                jz .done
+    46 00000070 E982000000                  jmp near .done
+    47 00000075 90<rep 82h>                 times 130 nop
+    48                                  .done:
+    49 000000F7 F00FB10B                    lock cmpxchg [ebx], ecx
+    50 000000FB C7048D[04000000]50-         mov dword [value_five + ecx * 4], later - start
+    50 00000103 010000             
+    51 00000106 81450805000000              add dword [ebp + 8], strict dword 5
+    52 0000010D 6A05                        push byte 5
+    53 0000010F 6850010000                  push later - start
+    54 00000114 8D041B                      lea eax, [ebx * 2]
+    55 00000117 8D849BE8030000              lea eax, [ebx + ebx * 4 + 1000]
+    56 0000011E 6BC364                      imul eax, ebx, 100
+    57 00000121 D1642404                    shl dword [esp + 4], 1
+    58 00000125 DD03                        fld qword [ebx]
+    59 00000127 DDD9                        fstp st1
+    60 00000129 9BD93B                      fstcw [ebx]
+    61 0000012C 660F6EC8                    movd xmm1, eax
+    62 00000130 660F70D14E                  pshufd xmm2, xmm1, 0x4E
+    63 00000135 90<rep Bh>                  align 16
+    64                                  bits 64
+    65                                  default rel
+    66                                  long_mode:
+    67 00000140 B805000000                  mov rax, 5
+    68 00000145 48C7C0FFFFFFFF              mov rax, -1
+    69 0000014C 48B89A785634120000-         mov rax, 0x123456789A
+    69 00000155 00                 
+    70 00000156 48B8-                       mov rax, long_mode
+    70 00000158 [4001000000000000] 
+    71 00000160 4C8B0D(04000000)            mov r9, [value_five]
+    72 00000167 448B0C25[04000000]          mov r9d, [abs value_five]
+    73 0000016F 4C8D052A000000              lea r8, [rel later]
+    74 00000176 498345007F                  add qword [r13], 0x7F
+    75 0000017B F2490F2CC1                  cvttsd2si rax, xmm9
+    76 00000180 460FB654E480                movzx r10d, byte [rsp + r12 * 8 - 128]
+    77 00000186 0F05                        syscall
+    78 00000188 8B4300                      mov eax, [byte rbx]
+    79 0000018B 8B8305000000                mov eax, [dword rbx + 5]
+    80 00000191 A0-                         mov al, [qword abs value_five]
+    80 00000192 [0400000000000000] 
+    81 0000019A 67A1[04000000]              a32 mov eax, [abs value_five]
+    82                                    later:
+    83 000001A0 C3                          ret
+    84                                  section .data follows=.text align=4096
+    85 00000000 01000000                    dd '', 1
+    86 00000004 050000001000000005-     value_five: dd 5, 0x10, 0b101, 0FFh, 1_000, 'four'
+    86 0000000D 000000FF000000E803-
+    86 00000016 0000666F7572       
+    87 0000001C 746578742077697468-         db "text with 'quotes'; and this", 13, 10, 0
+    87 00000025 202771756F74657327-
+    87 0000002E 3B20616E6420746869-
+    87 00000037 730D0A00           
+    88 0000003B 000000000000F83F9A-         dq 1.5, -0.1, 1e300, value_five
+    88 00000044 9999999999B9BF9C75-
+    88 0000004D 00883CE4377E-      
+    88 00000053 [0400000000000000] 
+    89 0000005B D00F4940FFE6DB2E            dd 3.14159, 1.0e-10
+    90 00000063 61626300FFFF                dw 'ab', $ - $$, -1
+    91 00000069 [04000000]<rep 3h>          times COUNT dd value_five
+    92                                  %rep 3
+    93                                    %assign at_now COUNT * 2
+    94                                      db at_now
+    95                                  %endrep
+    93                              <1>  %assign at_now COUNT * 2
+    94 00000075 06                  <1>  db at_now
+    93                              <1>  %assign at_now COUNT * 2
+    94 00000076 06                  <1>  db at_now
+    93                              <1>  %assign at_now COUNT * 2
+    94 00000077 06                  <1>  db at_now
+    96                                  %macro parts 1-4 7, {8, 9}
+    97                                      db %0, %1, %2, %3
+    98                                  %endmacro
+    99                                      parts 1
+    97 00000078 0301070809          <1>  db %0, %1, %2, %3
+   100                                      parts (1), 2
+    97 0000007D 0301020809          <1>  db %0, %1, %2, %3
+   101                                      parts {1, 2}, 3, 4,
+    97 00000082 0301020304          <1>  db %0, %1, %2, %3
+   102                                  %macro all_of 1-2+ 5
+   103                                      dw %2
+   104                                  %endmacro
+   105                                      all_of 1
+   103 00000087 0500                <1>  dw %2
+   106                                      all_of 1, 2, 3, 'x,y'
+   103 00000089 02000300782C7900    <1>  dw %2
+   107 00000091 00000000006AF840B8-         dq 1e5, 12e-2
+   107 0000009A 1E85EB51B8BE3F     
+   108 000000A1 00<rep 7h>                  align 8, db 0
+   109                                  table:
+   110 000000A8 0000000000000000FF-         dq 0, 0x00CF9A000000FFFF
+   110 000000B1 FF0000009ACF00     
+   111 000000B8 0F00                    .pointer: dw $ - table - 1
+   112 000000BA [A8000000]                  dd table
+   113                                  size equ $ - table
+   114 000000BE 160000001800000058-         dd size, (size + 3) & ~3, size << 2, -size >> 1, size / 3, size % 3, size ^ 1, !size
+   114 000000C7 000000F5FFFFFF0700-
+   114 000000D0 000001000000170000-
+   114 000000D9 0000000000         
+   115 000000DE ??????????                  resb 5
+   116 000000E3 <res 14h>                   resb 20
+   117 000000F7 ????????????                times 3 resw 1

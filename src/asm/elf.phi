@@ -110,6 +110,9 @@ phi.AsmElf:Library
 			int type: PROGBITS;
 			int length: n.total;
 			int flags: 2;
+			if n.unloaded
+				flags is 0;
+			;;
 			if n.writes
 				flags is flags | 1;
 			;;
