@@ -231,7 +231,7 @@ Each stage ends with something that can be shown to work.
 | | |
 |---|---|
 | programs, kernels and boot sectors up to 9.5 MB of text | 1,903, all the same |
-| the 10 larger ones, up to PHI OS's browser at 42 MB | assembled, and being compared: NASM takes up to half an hour for one |
+| the 10 larger ones, 12 to 42 MB, PHI OS's browser among them | all the same. NASM takes up to half an hour for one of them |
 | objects from building six of the code library's libraries | 18, all the same |
 | listings and maps of a sample of the programs | 292, all the same but for macros' lines, which are shown filled in |
 | AVX and the rest with a VEX prefix: operands each row takes, and near misses, in all three modes | 42,855 lines NASM takes (older instructions among them): none with other bytes |
