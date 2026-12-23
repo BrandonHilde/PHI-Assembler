@@ -20,6 +20,7 @@ start: nop                 ; label 'start' is defined twice (first on line 2)
     %define F(x) x         ; a %define that takes arguments isn't something this assembler knows
     section .a follows=.z  ; follows= names a section there isn't (yet)
     [bits 32               ; the ] is missing
+    section .text align==16    ; a value was expected after the =
     mov eax, [byte ebx + 500]  ; the number in the address doesn't fit in the byte it's said to be
     mov eax, [word ebx]    ; the size said in the brackets doesn't go with the registers
     global                 ; a name was expected

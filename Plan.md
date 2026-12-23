@@ -117,8 +117,8 @@ text ─▶ macros ─▶ lines ─▶ instructions ─▶ pieces ─▶ layout 
 5. **Layout** (`code.phi`): go through the pieces in order, giving each an address and deciding its size
    afresh, until a pass changes nothing. In a pass, a label behind has this pass's address and a label ahead has
    the last pass's; in the first pass, a jump ahead is taken to be short. That's NASM's rule (see
-   [below](#which-jumps-are-short)). If it hasn't settled after 1,000 passes, about where NASM gives up, go on with pieces
-   only allowed to grow. What still hasn't after 1,000 more is a mistake, given with its line.
+   [below](#which-jumps-are-short)). After 1,000 passes that get no nearer to an end, about where NASM gives up,
+   go on with pieces only allowed to grow. What still hasn't settled after 1,000 more is a mistake, given with its line.
 6. **Writers** (`flat.phi`, `elf.phi`, `listing.phi`, `map.phi`).
 
 None of these open files or print. `phiasm.phi` does that around them, so an editor or a PHI OS program can
@@ -164,7 +164,9 @@ The model had jumps only. What `phiasm` had to do besides, found by comparing NA
   either.
 - **An `equ` has the value it had when its line was last gone past**, so one used before its line is a pass behind.
 - **`[rel 5]`** is one length in the first pass and another after it.
-- **Over 100 passes is ordinary.** Making pieces only grow after 100 was wrong for 21 of 73 programs of 1 to 3 MB.
+- **Over 100 passes is ordinary, and over 1,000 happens.** Making pieces only grow after 100 was wrong for 21 of 73
+  programs of 1 to 3 MB, and after 1,000 for two of weblib's test programs, which take 1,408 and 1,519. NASM counts
+  only the passes that get no nearer, and so does `phiasm`.
 
 ### Where NASM is not followed
 

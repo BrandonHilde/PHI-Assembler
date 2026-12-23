@@ -890,8 +890,9 @@ phi.AsmLines:Library
 				AsmCode.sections:s.align is 1;                   # (NASM's way: with a word like exec, only align= says more)
 			;;
 			if AsmLex.tok is '='
+				bln two: AsmLex.t:(AsmLex.p - 2) is '=';         # (== is one sign, and not this one)
 				call AsmLex.Next;
-				if AsmLex.tok is '='
+				if two
 					call Problem: 'a value was expected after the =';
 					return;
 				;;
