@@ -5,8 +5,8 @@ PHI's compiler writes, which is NASM's language, and makes the same bytes NASM d
 program can need nothing but PHI.
 
 **Where it is:** it assembles everything PHI builds today, for 16, 32 and 64 bits: programs, kernels, boot sectors
-and compiled libraries. `phi` can't be told to use it yet; that's next. [Plan.md](Plan.md) has the stages, how it
-works, and how it's checked.
+and compiled libraries. An option for it in `phi` is written, and in no release yet. [Plan.md](Plan.md) has the
+stages, how it works, and how it's checked.
 
 ```
 phiasm -f bin -o program.bin program.asm
@@ -22,7 +22,11 @@ phiasm -f elf64 -o library.o -l library.lst library.asm
 | `--all-errors` | every mistake, and not only the first 50 |
 
 NASM's `-O` options are taken and do nothing: jumps are always as short as NASM's default makes them. What `phiasm`
-doesn't know is an error with its line, never a guess. It has no AVX yet, no `%include`, no `struc`, and no
+doesn't know is an error with its line, never a guess. A word alone on a line that it doesn't know is a label, as
+in NASM, and gets a warning.
+
+It has about 1,400 instructions: the general and system ones, x87, SSE to SSE4.2, AES and SHA, and everything with a
+VEX prefix (AVX, AVX2, FMA, F16C, BMI1 and BMI2). It has no AVX-512, AMX or XOP, no `%include`, no `struc`, and no
 `%define` with arguments.
 
 ## Building it

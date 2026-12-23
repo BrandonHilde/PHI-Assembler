@@ -34,6 +34,8 @@ phi.AsmWords:Library
 	const int FLOATING: 8;
 	const int MMX: 9;
 	const int XMM: 10;
+	const int YMM: 11;
+	const int AVX512: 12;            # xmm16 and up, ymm16 and up, zmm and k: known, but in no row
 
 	const int SHORT: 1;
 	const int NEAR: 2;
@@ -105,6 +107,11 @@ phi.AsmWords:Library
 		call Add: 'st' REGISTER (FLOATING << 8);
 		call Numbered: 'mm' MMX 8;
 		call Numbered: 'xmm' XMM 16;
+		call Numbered: 'ymm' YMM 16;
+		call Numbered: 'xmm' AVX512 32 16;
+		call Numbered: 'ymm' AVX512 32 16;
+		call Numbered: 'zmm' AVX512 32;
+		call Numbered: 'k' AVX512 8;
 		call Add: 'byte' SIZE 1;
 		call Add: 'word' SIZE 2;
 		call Add: 'dword' SIZE 4;
@@ -113,6 +120,7 @@ phi.AsmWords:Library
 		call Add: 'oword' SIZE 16;
 		call Add: 'xmmword' SIZE 16;
 		call Add: 'yword' SIZE 32;
+		call Add: 'ymmword' SIZE 32;
 		call Add: 'lock' PREFIX LOCK;
 		call Add: 'rep' PREFIX REP;
 		call Add: 'repe' PREFIX REP;
@@ -152,8 +160,8 @@ phi.AsmWords:Library
 		;;
 	[end]
 
-	[Numbered: str letters; int class: 0; int count: 0;]
-		while int i: 0; i < count; i++;
+	[Numbered: str letters; int class: 0; int count: 0; int first: 0;]
+		while int i: first; i < count; i++;
 			str name: '';
 			name is letters i;
 			call Add: name REGISTER (class << 8) | i;

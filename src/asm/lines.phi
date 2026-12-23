@@ -99,6 +99,13 @@ phi.AsmLines:Library
 				return false;
 			;;
 		;;
+		if not colon and AsmLex.tok is AsmLex.END        # (one alone may be an instruction nobody knows, and then its bytes are missing)
+			str word: '';
+			while int k: 0; k < length; k++;
+				word++ AsmLex.t:(start + k) as chr;
+			;;
+			call AsmReport.Warn: AsmLex.line ('\'' word '\' is taken for a label: a \':\' after it says that it is one');
+		;;
 		if AsmCode.section is 0 call AsmCode.Enter: '.text' 5;
 		call AsmValues.Define: symbol;
 		if AsmLex.t:start is not '.'
@@ -508,6 +515,22 @@ phi.AsmLines:Library
 	# a register of an address, times something
 	[Register: ptr<AsmOperand> o: 0; int reg: 0; i64 times: 1;]
 		int class: reg >> 8;
+		if (AsmX86.Vector: reg)                      # (vgatherdps: always the one that's multiplied)
+			if times is not 1 and times is not 2 and times is not 4 and times is not 8
+				call Problem: 'a register in an address can be multiplied by 1, 2, 4 or 8';
+				return false;
+			;;
+			if o.index is not 0 and (o.base is not 0 or o.scale is not 1 or (AsmX86.Vector: o.index))
+				call Problem: 'an address has at most two registers, and one of them can be an xmm or ymm register';
+				return false;
+			;;
+			if o.index is not 0
+				o.base is o.index;
+			;;
+			o.index is reg;
+			o.scale is times as int;
+			return true;
+		;;
 		if class is not AsmWords.R32 and class is not AsmWords.R64 and class is not AsmWords.R16
 			call Problem: 'an address\'s registers are 16, 32 or 64 bits';
 			return false;
@@ -526,7 +549,7 @@ phi.AsmLines:Library
 			o.scale is by;
 			return true;
 		;;
-		if by is not 1 and o.scale is 1 and o.base is 0
+		if by is not 1 and o.scale is 1 and o.base is 0 and not (AsmX86.Vector: o.index)
 			o.base is o.index;
 			o.index is reg;
 			o.scale is by;

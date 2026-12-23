@@ -49,6 +49,12 @@ struct.AsmForm
 	u8 jump;                 # JUMPS, CALLS or LOOPS
 	bln pointer;             # segment:offset follows
 	u8 memory;               # the size of the memory it takes, when that needs saying
+	u8 vex;                  # 0, or 1 for a VEX prefix, and 2 for one that says 256 bits
+	bln wide;                # VEX.W
+	u8 as_reg;               # 1 + the operand in the ModRM byte's reg, or 0: how says it
+	u8 as_rm;                # and in its r/m
+	u8 as_extra;             # and in the VEX prefix
+	u8 as_last;              # and in the top half of a last byte
 }
 
 # an instruction whose length depends on a label: kept as it was read
@@ -109,7 +115,8 @@ phi.AsmX86:Library
 	str types: 'r8' 'r16' 'r32' 'r64' 'rm8' 'rm16' 'rm32' 'rm64' 'm8' 'm16' 'm32' 'm64' 'm80' 'm128' 'm'
 		'al' 'ax' 'eax' 'rax' 'cl' 'dx' 'sreg' 'es' 'cs' 'ss' 'ds' 'fs' 'gs' 'cr' 'dr' 'st0' 'sti' 'stito'
 		'xmm' 'xm16' 'xm32' 'xm64' 'xm128' 'xmm0' 'imm' 'one' 'ibs16' 'ibs32' 'ibs64' 'ibs16w' 'ibs32d'
-		'immw' 'immd' 'ids' 'idu' 'rel' 'far' 'mfar' 'offs' 'r32m8' 'r32m16' 'mu';
+		'immw' 'immd' 'ids' 'idu' 'rel' 'far' 'mfar' 'offs' 'r32m8' 'r32m16' 'mu'
+		'ymm' 'ym256' 'm256' 'x32' 'x64' 'y32' 'y64';
 	# (their places in that list)
 	const int T_R8: 0;
 	const int T_RM8: 4;
@@ -144,6 +151,10 @@ phi.AsmX86:Library
 	const int T_R32M8: 54;
 	const int T_R32M16: 55;
 	const int T_MU: 56;
+	const int T_YMM: 57;
+	const int T_YM256: 58;
+	const int T_M256: 59;
+	const int T_X32: 60;             # (and x64, y32, y64. That's all 64 of them.)
 
 	AsmForm forms[];
 	int first_form[];                # by the instruction's number
@@ -183,6 +194,16 @@ phi.AsmX86:Library
 		;;
 		while each c in AsmTable.vectors
 			call Row: c;
+		;;
+		while each d in AsmTable.vex
+			call Row: d;
+		;;
+		while each e in AsmTable.absent
+			first_form++ 0;
+			last_form++ 0;
+			str word: e;
+			call AsmWords.Add: word AsmWords.INSTRUCTION name_count;
+			name_count++;
 		;;
 	[end]
 
@@ -226,11 +247,15 @@ phi.AsmX86:Library
 			part is '';
 		;;
 
-		# a v is three rows
+		# a v is three rows, and a vec two
 		bln three: false;
+		bln two: false;
 		while each k in kinds
 			if k is 'rv' or k is 'rmv' or k is 'mv' or k is 'av' or k is 'ibsv'
 				three is true;
+			;;
+			if k is 'vec' or k is 'vecm' or k is 'mvec'
+				two is true;
 			;;
 		;;
 		if three
@@ -239,12 +264,41 @@ phi.AsmX86:Library
 			call Made: names kinds code 64;
 			return;
 		;;
+		if two
+			call Made: names kinds code 128;
+			call Made: names kinds code 256;
+			return;
+		;;
 		call Made: names kinds code 0;
 	[end]
+
+	# xmm? may be left out
+	[Optional: str kind; : bln]
+		int length: kind.len;
+	[end: kind:(length - 1) is '?']
 
 	[Type: str kind; int bits: 0;]
 		str whole: '';
 		int length: kind.len;
+		if kind:(length - 1) is '?'
+			while int j: 0; j < length - 1; j++;
+				whole++ kind:j;
+			;;
+			if whole is not 'vec' return (Type: whole bits);
+		;;
+		if kind is 'vec' or kind is 'vecm' or kind is 'mvec' or kind is 'vec?'
+			int class: 0;
+			if kind is 'vecm'
+				class is 1;
+			;;
+			elif kind is 'mvec'
+				class is 2;
+			;;
+			if bits is 256 return T_YMM + class;
+			if class is 0 return T_XMM;
+			if class is 1 return T_XMM0 - 1;
+			return T_M - 1;
+		;;
 		if bits is not 0 and kind:(length - 1) is 'v'
 			if kind is 'av'
 				if bits is 16 return T_AL + 1;
@@ -265,7 +319,19 @@ phi.AsmX86:Library
 		throw 'the instruction table has an operand it doesn\'t explain: ' whole;
 	[end: -1]
 
+	# (the names of a row differ in one number: the row is worked out for the first, and copied)
 	[Made: str names[]; str kinds[]; str code[]; int bits: 0;]
+		int first: forms.len;
+		forms++;
+		call Fill: first kinds code bits;
+		while int k: 0; k < kinds.len; k++;
+			if (Optional: kinds:k)
+				forms++;
+				call Fill: forms.len - 1 kinds code bits k;
+			;;
+		;;
+		int each_has: forms.len - first;
+		bln is_first: true;
 		while each name in names
 			str word: '';
 			int number: 0;
@@ -283,10 +349,40 @@ phi.AsmX86:Library
 					word++ c;
 				;;
 			;;
-			forms++;
-			int f: forms.len - 1;
-			call Fill: f kinds code bits number;
-			call Belongs: word f;
+			int to: first;
+			if not is_first
+				to is forms.len;
+			;;
+			while int m: 0; m < each_has; m++;
+				if not is_first
+					forms++;
+					forms:(to + m) is forms:(first + m);
+				;;
+				call Numbered: addr forms:(to + m) number;
+			;;
+			while int b: 0; b < each_has; b++;
+				call Belongs: word to + b;
+			;;
+			is_first is false;
+		;;
+	[end]
+
+	int star_at: 0;                  # where the name's number goes in the row: 1 + the byte of its code,
+	int star_base: 0;                # and what it's added to
+	int star_times: 1;
+	bln star_last: false;            # or in a last byte
+	bln star_digit: false;           # or in the ModRM byte
+
+	[Numbered: ptr<AsmForm> f: 0; int number: 0;]
+		f.next is 0;
+		if star_at is not 0
+			f.code:(star_at - 1) is (star_base + number * star_times) as u8;
+		;;
+		if star_last
+			f.last is number;
+		;;
+		if star_digit
+			f.digit is number as u8;
 		;;
 	[end]
 
@@ -312,19 +408,28 @@ phi.AsmX86:Library
 		name_count++;
 	[end]
 
-	[Fill: int f: 0; str kinds[]; str code[]; int bits: 0; int number: 0;]
+	# without is the operand that's left out, and is then the first one again
+	[Fill: int f: 0; str kinds[]; str code[]; int bits: 0; int without: -1;]
 		ptr<AsmForm> to: addr forms:f;
+		star_at is 0;
+		star_last is false;
+		star_digit is false;
 		to.last is -1;
-		to.osize is bits as u8;
+		if bits <= 64
+			to.osize is bits as u8;
+		;;
 		if bits is 64
 			to.only is ONLY64;
 		;;
 		int first_memory: -1;
-		to.count is kinds.len as u8;
 		while int k: 0; k < kinds.len; k++;
+			if k is without
+				continue;
+			;;
 			int type: (Type: kinds:k bits);
-			to.needs:k is (1 as u64) << type;
-			if first_memory < 0 and ((type >= T_RM8 and type <= T_M) or type is T_OFFS or type is T_MFAR or type is T_R32M8 or type is T_R32M16 or type is T_MU
+			to.needs:(to.count) is (1 as u64) << type;
+			to.count++;
+			if first_memory < 0 and (type is T_YM256 or type is T_M256 or (type >= T_RM8 and type <= T_M) or type is T_OFFS or type is T_MFAR or type is T_R32M8 or type is T_R32M16 or type is T_MU
 				or (type >= T_XM16 and type < T_XMM0))
 				first_memory is k;
 			;;
@@ -342,18 +447,53 @@ phi.AsmX86:Library
 				to.length++;
 			;;
 			elif part is '*'
-				to.code:(to.length) is number as u8;
 				to.length++;
+				star_at is to.length;
+				star_base is 0;
+				star_times is 1;
 			;;
 			elif part.len is 5 and part:2 is '+'                 # 40+8*
-				to.code:(to.length) is ((Hex: c) * 16 + (Hex: part:1) + number * 8) as u8;
 				to.length++;
+				star_at is to.length;
+				star_base is (Hex: c) * 16 + (Hex: part:1);
+				star_times is 8;
 			;;
 			elif c is 'p' and part.len is 3
 				to.pre is ((Hex: part:1) * 16 + (Hex: part:2)) as u8;
 			;;
 			elif c is '='
-				to.last is number;
+				star_last is true;
+			;;
+			elif part is 'vex' or part is 'vex256'
+				to.vex is 1;
+				if part is 'vex256' or bits is 256
+					to.vex is 2;
+				;;
+			;;
+			elif c is '@'
+				while int at_letter: 1; at_letter < part.len; at_letter++;
+					int which: at_letter;                # 1 + the operand
+					if without >= 0 and which > without
+						which--;
+						if at_letter is without + 1
+							which is 1;
+						;;
+					;;
+					when part:at_letter
+						is 'r'
+							to.as_reg is which as u8;
+						;;
+						is 'm'
+							to.as_rm is which as u8;
+						;;
+						is 'v'
+							to.as_extra is which as u8;
+						;;
+						else
+							to.as_last is which as u8;
+						;;
+					;;
+				;;
 			;;
 			elif c is '/'
 				to.how is DIGIT;
@@ -370,7 +510,7 @@ phi.AsmX86:Library
 					to.how is TWICE;
 				;;
 				elif part is '/*'
-					to.digit is number as u8;
+					star_digit is true;
 				;;
 				else
 					to.digit is (Hex: part:1) as u8;
@@ -412,6 +552,9 @@ phi.AsmX86:Library
 			;;
 			is 'a32'
 				to.asize is 4;
+			;;
+			is 'w1'
+				to.wide is true;
 			;;
 			is 'no64'
 				to.only is NO64;
@@ -490,6 +633,10 @@ phi.AsmX86:Library
 		if size is 16 return 5;
 	[end: 6]
 
+	# xmm3 or ymm3
+	[Vector: int reg: 0; : bln]
+	[end: (reg >> 8) is AsmWords.XMM or (reg >> 8) is AsmWords.YMM]
+
 	[Can: ptr<AsmOperand> o: 0;]
 		if o.kind is REG
 			int class: o.reg >> 8;
@@ -536,6 +683,9 @@ phi.AsmX86:Library
 						o.can is o.can | (Bit: T_XMM0);
 					;;
 				;;
+				is AsmWords.YMM
+					o.can is (Bit: T_YMM) | (Bit: T_YM256);
+				;;
 				else
 					o.can is 0;
 				;;
@@ -547,9 +697,26 @@ phi.AsmX86:Library
 				o.can is (Bit: T_MFAR);
 				return;
 			;;
+			if (Vector: o.index)                         # (what a gather reads: a place for each number)
+				int first: T_X32;
+				if (o.index >> 8) is AsmWords.YMM
+					first is T_X32 + 2;
+				;;
+				o.can is 0;
+				if o.size is 0 or o.size is 4
+					o.can is (Bit: first);
+				;;
+				if o.size is 0 or o.size is 8
+					o.can is o.can | (Bit: first + 1);
+				;;
+				return;
+			;;
 			u64 can: (Bit: T_M);
 			if o.size is 0
-				can is can | ((0x3FF as u64) << T_RM8) | ((15 as u64) << T_XM16) | (Bit: T_R32M8) | (Bit: T_R32M16) | (Bit: T_MU);
+				can is can | ((0x3FF as u64) << T_RM8) | ((15 as u64) << T_XM16) | (Bit: T_R32M8) | (Bit: T_R32M16) | (Bit: T_MU) | (Bit: T_YM256) | (Bit: T_M256);
+			;;
+			elif o.size is 32
+				can is can | (Bit: T_YM256) | (Bit: T_M256);
 			;;
 			else
 				int at_size: (SizeAt: o.size);
@@ -665,6 +832,10 @@ phi.AsmX86:Library
 			call Can: addr operands:0;
 		;;
 		int f: first_form:name;
+		if f is 0
+			complaint is 'this is an instruction that phiasm doesn\'t have';
+			return 0;
+		;;
 		bln sizeless: false;         # there's memory nobody said the size of
 		while int i: 0; i < count; i++;
 			if operands:i.kind is MEM and operands:i.size is 0
@@ -707,6 +878,11 @@ phi.AsmX86:Library
 			return 0;
 		;;
 		complaint is 'the instruction doesn\'t take these operands';
+		while int k: 0; k < count; k++;
+			if operands:k.kind is REG and (operands:k.reg >> 8) is AsmWords.AVX512
+				complaint is 'this needs AVX-512 (its registers are zmm, k, and those from xmm16 and ymm16 up), which phiasm doesn\'t have yet';
+			;;
+		;;
 	[end: 0]
 
 	# Would the instruction be another one of the rows if the numbers in it that aren't known were
@@ -828,7 +1004,7 @@ phi.AsmX86:Library
 
 	[AddressSize: ptr<AsmOperand> o: 0;]
 		int reg: o.base;
-		if reg is 0
+		if reg is 0 and not (Vector: o.index)
 			reg is o.index;
 		;;
 		if reg is not 0
@@ -840,6 +1016,8 @@ phi.AsmX86:Library
 		int told: (ToldAddress);
 		if told is not 0 return told;
 	[end: mode / 8]
+
+	const int FORBIDDEN: 62;         # lock, rep, repne, o16 and o32, as bits of prefixes
 
 	bln high: false;                 # ah, ch, dh or bh is in it
 	int rex: 0;
@@ -854,6 +1032,41 @@ phi.AsmX86:Library
 		if (reg & 31) >= 8 and (reg >> 8) is not AsmWords.FLOATING
 			rex is rex | 0x40 | bit;
 		;;
+	[end]
+
+	# The VEX prefix: rex's bits, W, the opcode's map, a register, the size and the 66, F3 or F2, most
+	# of them upside down. It's two bytes when there's nothing in the third that matters.
+	[Vex: ptr<AsmForm> form: 0; int extra: 0;]
+		int low: ((15 - extra) << 3) | ((form.vex - 1) << 2);
+		if form.pre is 0x66
+			low is low | 1;
+		;;
+		elif form.pre is 0xF3
+			low is low | 2;
+		;;
+		elif form.pre is 0xF2
+			low is low | 3;
+		;;
+		int upside: 7 - (rex & 7);
+		bln wide: form.wide or form.osize is 64;
+		if form.length is 2 and (upside & 3) is 3 and not wide
+			call B: 0xC5;
+			call B: ((upside & 4) << 5) | low;
+			return;
+		;;
+		int map: 1;
+		if form.length is 3
+			map is 2;
+			if form.code:1 is 0x3A
+				map is 3;
+			;;
+		;;
+		if wide
+			low is low | 0x80;
+		;;
+		call B: 0xC4;
+		call B: (upside << 5) | map;
+		call B: low;
 	[end]
 
 	# the instruction, as the row has it, in buf. False, and complaint, if it can't be.
@@ -895,8 +1108,12 @@ phi.AsmX86:Library
 		if form.waits
 			call B: 0x9B;
 		;;
+		if form.vex is not 0 and (prefixes & FORBIDDEN) is not 0
+			complaint is 'lock, rep, o16 and o32 can\'t go before an instruction with a VEX prefix';
+			return false;
+		;;
 		call Prefixes: override asize osize;
-		if form.pre is not 0
+		if form.pre is not 0 and form.vex is 0
 			call B: form.pre;
 		;;
 
@@ -918,11 +1135,27 @@ phi.AsmX86:Library
 		elif form.how is DIGIT
 			rm is 0;
 		;;
+		int extra: -1;
+		int in_last: -1;
+		if form.vex is not 0
+			if form.as_rm is not 0
+				reg is form.as_reg - 1;
+				rm is form.as_rm - 1;
+			;;
+			extra is form.as_extra - 1;
+			in_last is form.as_last - 1;
+		;;
 
 		high is false;
 		rex is 0;
-		if form.osize is 64
+		if form.osize is 64 and form.vex is 0
 			rex is 0x48;
+		;;
+		if extra >= 0
+			call RexOf: operands:extra.reg 0;
+		;;
+		if in_last >= 0
+			call RexOf: operands:in_last.reg 0;
 		;;
 		if reg >= 0
 			call RexOf: operands:reg.reg 4;
@@ -952,10 +1185,23 @@ phi.AsmX86:Library
 				complaint is 'ah, bh, ch and dh can\'t be used with a register or a size that\'s only in 64-bit code';
 				return false;
 			;;
-			call B: rex;
+			if form.vex is 0
+				call B: rex;
+			;;
 		;;
 
-		if form.length > 1
+		if form.vex is not 0
+			if high
+				complaint is 'ah, bh, ch and dh can\'t be used with this instruction';
+				return false;
+			;;
+			int in_vex: 0;
+			if extra >= 0
+				in_vex is operands:extra.reg & 15;
+			;;
+			call Vex: form in_vex;
+		;;
+		elif form.length > 1
 			while int c: 0; c < form.length - 1; c++;
 				call B: form.code:c;
 			;;
@@ -1026,6 +1272,9 @@ phi.AsmX86:Library
 		if form.last >= 0
 			call B: form.last;
 		;;
+		if in_last >= 0
+			call B: (operands:in_last.reg & 15) << 4;
+		;;
 		int numbers: 0;
 		while int k: 0; k < count and numbers < 2; k++;
 			if operands:k.kind is not IMM
@@ -1078,7 +1327,12 @@ phi.AsmX86:Library
 		int scale: o.scale;
 		ea_base is base;
 		ea_index is index;
-		if base is not 0 and index is not 0 and (base >> 8) is not (index >> 8)
+		bln gathers: (Vector: index);
+		if gathers and address is 2
+			complaint is 'an xmm or ymm register in an address can\'t go with 16-bit ones';
+			return false;
+		;;
+		if base is not 0 and index is not 0 and (base >> 8) is not (index >> 8) and not gathers
 			complaint is 'an address\'s registers have to be the same size';
 			return false;
 		;;
@@ -1158,21 +1412,21 @@ phi.AsmX86:Library
 			return true;
 		;;
 
-		if base is 0 and scale is 1
+		if base is 0 and scale is 1 and not gathers
 			base is index;
 			index is 0;
 		;;
-		if base is 0 and (scale is 2 or scale is 3 or scale is 5 or scale is 9)
+		if base is 0 and not gathers and (scale is 2 or scale is 3 or scale is 5 or scale is 9)
 			base is index;                          # [eax*2] is [eax+eax]: no four bytes of nothing
 			scale is scale - 1;
 		;;
-		if index is not 0 and (index & 31) is 4 and scale is 1
+		if index is not 0 and (index & 31) is 4 and scale is 1 and not gathers
 			int swapped: base;
 			base is index;
 			index is swapped;
 		;;
 		if index is not 0
-			if (index & 31) is 4
+			if (index & 31) is 4 and not gathers
 				complaint is 'esp and rsp can\'t be multiplied in an address';
 				return false;
 			;;

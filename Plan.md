@@ -222,7 +222,7 @@ Each stage ends with something that can be shown to work.
 | 3. Kernels (done, but for starting PHI OS) | 16-bit code, far jumps, control registers, `lgdt`, `o32`; boot sectors | every kernel and 16-bit program is the same, and PHI OS starts |
 | 4. Libraries and debugging (written; the `phi` end is checked in stage 5) | ELF objects, the listing, the map | every `.philib` and `.pdb` is the same, and `phi test` says where a hung program was |
 | 5. In `phi` | `--assembler`, and `both` | all of [How it's checked](#how-its-checked) passes on Linux, Windows and the Mac |
-| 6. Speed, and other people's code | timing and memory; AVX, AVX2, FMA, BMI, AES, SHA and the rest of the general instructions, for `asm.` blocks | the goals above are met, or the plan says by how much not; the form tests cover the new ones |
+| 6. Speed, and other people's code | timing and memory; AVX, AVX2, FMA, BMI (done), AES, SHA and the rest of the general instructions, for `asm.` blocks | the goals above are met, or the plan says by how much not; the form tests cover the new ones |
 | 7. In a release | `phiasm` in each system's `.zip`; PHI's README, getting-started and architecture pages; the default | a computer with neither NASM nor .NET builds and runs a program from the `.zip` |
 | 8. On PHI OS | `PHIASM.BIN`: 8.3 names, 32 bits, a program's memory there | PHI OS assembles a program and runs it |
 
@@ -234,6 +234,10 @@ Each stage ends with something that can be shown to work.
 | the 10 larger ones, up to PHI OS's browser at 42 MB | assembled, and being compared: NASM takes up to half an hour for one |
 | objects from building six of the code library's libraries | 18, all the same |
 | listings and maps of a sample of the programs | 292, all the same but for macros' lines, which are shown filled in |
+| AVX and the rest with a VEX prefix: operands each row takes, and near misses, in all three modes | 42,855 lines NASM takes (older instructions among them): none with other bytes |
+| all of NASM's 1,250 or so names that start with `v`, and BMI's, with 209 sets of operands, 64 bits | 3,526 the same, none with other bytes. Every form NASM gives a VEX prefix is there; it gives 1,939 an EVEX one, and `phiasm` refuses those |
+| instructions that are a word alone, 16, 32 and 64 bits | the 260 NASM has are the same or refused. 100 of them had been taken for labels, with no bytes and no error |
+| a PHI program with AVX2 in an assembly block, for Linux and Windows, 32 and 64 bits | the same programs as with NASM; the two for Linux run (in QEMU) |
 | instructions with many operands, 16, 32 and 64 bits | 50,767 lines NASM takes: none with other bytes; 8,874 refused, about half of them for memory with no size said, and others for a size that isn't the instruction's (`addpd xmm0, dword [ebx]`) |
 | `phiasm` built by `phi` with `phiasm` as its NASM (`PHI_NASM`), for Linux and Windows, 32 and 64 bits | the same four programs as with NASM |
 
@@ -259,7 +263,9 @@ Stage 1 has layout in it on purpose: everything after it depends on NASM's jumps
 - **Instructions without text:** a compiler written in PHI could hand them straight to the assembler, with no text
   written and read again.
 - **A disassembler** from the same table.
-- **AVX-512**, if someone needs it.
+- **AVX-512**, if someone needs it: another prefix (EVEX), 32 registers, masks, and one-byte offsets that count in
+  bigger steps. NASM uses that prefix for a few AVX instructions too (`vpextrb al, xmm1, 5`, `vpsllw xmm0, [ebx], 5`),
+  and those are refused until then. So are `{vex}` and `{evex}` before an instruction.
 
 ## For Brandon to decide
 

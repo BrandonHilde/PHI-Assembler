@@ -9,7 +9,7 @@ import argparse, collections, concurrent.futures as cf, os, random, re, shutil, 
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHIASM = os.environ.get('PHIASM', os.path.join(HERE, 'build/macos/phiasm'))
-SOURCES = [os.path.join(HERE, 'tests', f) for f in ('flat.asm', 'object32.asm', 'object64.asm')]
+SOURCES = [os.path.join(HERE, 'tests', f) for f in ('flat.asm', 'object32.asm', 'object64.asm', 'vectors.asm')]
 BITS = ['[', ']', '(', ')', '{', '}', ',', ':', '%', '%%', '$', '$$', "'", '"', '`', '\\', ';', '+', '-', '*', '/', '~', '!', '<<', '>>', '=', '.', '..@',
         '0', '1', '-1', '255', '256', '65535', '0x', '0xFFFFFFFF', '4294967296', '1e9', '1.5', '0b2', '99999999999999999999',
         'eax', 'rax', 'al', 'ax', 'xmm0', 'st0', 'cs', 'fs', 'cr0', 'byte', 'word', 'dword', 'qword', 'rel', 'abs', 'near', 'short', 'far', 'strict',
@@ -53,7 +53,7 @@ def one(seed):
     chance = random.Random(seed)
     path = chance.choice(SOURCES)
     text = broken(chance, open(path).read()).replace('[map symbols flat.map]', '')
-    form = 'bin' if 'flat' in path else 'elf32' if '32' in path else 'elf64'
+    form = 'bin' if 'flat' in path or 'vectors' in path else 'elf32' if '32' in path else 'elf64'
     with tempfile.TemporaryDirectory() as t:
         source = os.path.join(t, 'b.asm')
         open(source, 'w').write(text)
@@ -61,6 +61,7 @@ def one(seed):
             p = subprocess.run([PHIASM, '-f', form, '-o', 'p.o', 'b.asm'], cwd=t, capture_output=True, text=True, errors='replace', timeout=10)
         except subprocess.TimeoutExpired:
             return seed, 'hangs', text, ''
+        p.stderr = ''.join(l for l in p.stderr.splitlines(True) if not re.match(r'b\.asm:\d+: warning: ', l))
         if p.returncode not in (0, 1) or (p.returncode == 1) != bool(re.match(r'b\.asm:\d+: error: ', p.stderr)):
             return seed, 'crashes', text, f'{p.returncode} {p.stderr[:200]}'
         try:

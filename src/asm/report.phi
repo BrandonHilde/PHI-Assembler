@@ -8,6 +8,7 @@ phi.AsmReport:Library
 	str file: '';                   # the file's name as it was given
 	u8 text[];                       # the messages (an array: see docs/phi-notes.md, "A class's str")
 	int errors: 0;
+	int warnings: 0;
 
 	[Say: str words;]
 		int length: words.len;
@@ -20,6 +21,17 @@ phi.AsmReport:Library
 		file is name;
 		text.len is 0;
 		errors is 0;
+		warnings is 0;
+	[end]
+
+	# something that's probably a mistake, and is taken as it was written
+	[Warn: int line: 0; str what;]
+		warnings++;
+		if warnings > most return;
+		call Say: file;
+		call Say: (':' line ': warning: ');
+		call Say: what;
+		call Say: '\n';
 	[end]
 
 	[Error: int line: 0; str what;]

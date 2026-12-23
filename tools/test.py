@@ -10,7 +10,7 @@ import os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TESTS, KEPT = os.path.join(HERE, 'tests'), os.path.join(HERE, 'tests/expected')
 PHIASM = os.environ.get('PHIASM', os.path.join(HERE, 'build/macos/phiasm'))
-GOOD = [('flat', 'bin', []), ('flat', 'bin', ['-dCOUNT=70']), ('object32', 'elf32', []), ('object64', 'elf64', [])]
+GOOD = [('flat', 'bin', []), ('flat', 'bin', ['-dCOUNT=70']), ('object32', 'elf32', []), ('object64', 'elf64', []), ('vectors', 'bin', [])]
 bad = 0
 
 

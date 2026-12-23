@@ -1,0 +1,1560 @@
+     1                                  ; Instructions with a VEX prefix: AVX, AVX2, FMA, F16C, BMI and the later ones. A few lines for each row of
+     2                                  ; AsmTable.vex, with registers, addresses and sizes that vary. (Made with tools/forms.py's operands.)
+     3                                  
+     4                                  bits 64
+     5                                  here64:
+     6 00000000 C5F877                      vzeroupper
+     7 00000003 C5FC77                      vzeroall
+     8 00000006 C5C0540C25-                 vandps xmm1, xmm7, oword [later64]
+     8 0000000B [4F150000]         
+     9 0000000F C4C15854E7                  vandps xmm4, xmm15
+    10 00000014 C580580C25-                 vaddps xmm1, xmm15, [here64]
+    10 00000019 [00000000]         
+    11 0000001D C56C5C25DFFFFFFF            vsubps ymm12, ymm2, [rel here64+4]
+    12 00000025 C5EC5ED5                    vdivps ymm2, ymm5
+    13 00000029 C5345E3D1E150000            vdivps ymm15, ymm9, yword [rel later64]
+    14 00000031 C5F95F25CBFFFFFF            vmaxpd xmm4, xmm0, [rel here64+4]
+    15 00000039 C5C1573C25-                 vxorpd xmm7, [later64]
+    15 0000003E [4F150000]         
+    16 00000042 C48179158C3F800000-         vunpckhpd xmm1, xmm0, [r15+r15+128]
+    16 0000004B 00                 
+    17 0000004C C401557C0C87                vhaddpd ymm9, ymm5, [r15+r8*4]
+    18 00000052 C5FD5703                    vxorpd ymm0, yword [rbx]
+    19 00000056 C4414557CC                  vxorpd ymm9, ymm7, ymm12
+    20 0000005B C57BD02C25-                 vaddsubps xmm13, xmm0, [later64]
+    20 00000060 [4F150000]         
+    21 00000064 C5037DF9                    vhsubps xmm15, xmm1
+    22 00000068 C5F37DE7                    vhsubps xmm4, xmm1, xmm7
+    23 0000006C C5D77CEA                    vhaddps ymm5, ymm5, ymm2
+    24 00000070 C4C1477C3C24                vhaddps ymm7, yword [r12]
+    25 00000076 C5D7D03DD1140000            vaddsubps ymm7, ymm5, yword [rel later64]
+    26 0000007E C5125CEC                    vsubss xmm13, xmm13, xmm4
+    27 00000082 C53A5385[4F150000]          vrcpss xmm8, [rbp+later64]
+    28 0000008A C441125F6CD805              vmaxss xmm13, xmm13, [r8+rbx*8+5]
+    29 00000091 C4C1135E4780                vdivsd xmm0, xmm13, [r15-128]
+    30 00000097 C4213B5C0478                vsubsd xmm8, qword [rax+r15*2]
+    31 0000009D C5135DEF                    vminsd xmm13, xmm13, xmm7
+    32 000000A1 C57968055BFFFFFF            vpunpckhbw xmm8, xmm0, [rel here64+4]
+    33 000000A9 C5016BF8                    vpackssdw xmm15, xmm0
+    34 000000AD C5B96B4705                  vpackssdw xmm0, xmm8, [rdi+5]
+    35 000000B2 C545608F00100000            vpunpcklbw ymm9, ymm7, [rdi+0x1000]
+    36 000000BA C4C14564F9                  vpcmpgtb ymm7, ymm9
+    37 000000BF 67C59D6C6C2480              vpunpcklqdq ymm5, ymm12, yword [esp-128]
+    38 000000C6 C591FD03                    vpaddw xmm0, xmm13, [rbx]
+    39 000000CA 67C539DF8424-               vpandn xmm8, [esp+later64]
+    39 000000D0 [4F150000]         
+    40 000000D4 C44159FDE8                  vpaddw xmm13, xmm4, xmm8
+    41 000000D9 C59DFC2D6E140000            vpaddb ymm5, ymm12, yword [rel later64]
+    42 000000E1 C51DFD251BFFFFFF            vpaddw ymm12, yword [rel here64+4]
+    43 000000E9 C505E4FF                    vpmulhuw ymm15, ymm15, ymm7
+    44 000000ED C4E2593EFF                  vpmaxuw xmm7, xmm4, xmm7
+    45 000000F2 C442393F07                  vpmaxud xmm8, [r15]
+    46 000000F7 C4C2593E4880                vpmaxuw xmm1, xmm4, [r8-128]
+    47 000000FD C4427D05BCDC-               vphsubw ymm15, ymm0, [r12+rbx*8+later64]
+    47 00000103 [4F150000]         
+    48 00000107 C4E27D0484C9800000-         vpmaddubsw ymm0, [rcx+rcx*8+128]
+    48 00000110 00                 
+    49 00000111 C4C2453BC4                  vpminud ymm0, ymm7, ymm12
+    50 00000116 C4C271DD27                  vaesenclast xmm4, xmm1, oword [r15]
+    51 0000011B C4E279DE83-                 vaesdec xmm0, [rbx+later64]
+    51 00000120 [4F150000]         
+    52 00000124 C4E21145F9                  vpsrlvd xmm7, xmm13, xmm1
+    53 00000129 C4E205DCC7                  vaesenc ymm0, ymm15, ymm7
+    54 0000012E C4421DCFE4                  vgf2p8mulb ymm12, ymm12
+    55 00000133 C4426DDFF9                  vaesdeclast ymm15, ymm2, ymm9
+    56 00000138 C4628147EC                  vpsllvq xmm13, xmm15, xmm4
+    57 0000013D C4628145F8                  vpsrlvq xmm15, xmm0
+    58 00000142 C462F145E8                  vpsrlvq xmm13, xmm1, xmm0
+    59 00000147 C462C545CF                  vpsrlvq ymm9, ymm7, ymm7
+    60 0000014C C4E2ED45D2                  vpsrlvq ymm2, ymm2
+    61 00000151 C4E28545EF                  vpsrlvq ymm5, ymm15, ymm7
+    62 00000156 C5F853C0                    vrcpps xmm0, xmm0
+    63 0000015A C57851F8                    vsqrtps xmm15, xmm0
+    64 0000015E C4417852EF                  vrsqrtps xmm13, xmm15
+    65 00000163 C5FC5B07                    vcvtdq2ps ymm0, yword [rdi]
+    66 00000167 C4C17C5BEC                  vcvtdq2ps ymm5, ymm12
+    67 0000016C C4C17C515005                vsqrtps ymm2, [r8+5]
+    68 00000172 C4217951443980              vsqrtpd xmm8, oword [rcx+r15-128]
+    69 00000179 C5795BE8                    vcvtps2dq xmm13, xmm0
+    70 0000017D C4C179513C04                vsqrtpd xmm7, [r12+rax]
+    71 00000183 C57D5BBF80000000            vcvtps2dq ymm15, yword [rdi+128]
+    72 0000018B C57D518D[4F150000]          vsqrtpd ymm9, yword [rbp+later64]
+    73 00000193 C57D5BCD                    vcvtps2dq ymm9, ymm5
+    74 00000197 C4417A12F8                  vmovsldup xmm15, xmm8
+    75 0000019C C5FA12CF                    vmovsldup xmm1, xmm7
+    76 000001A0 C5FA16C9                    vmovshdup xmm1, xmm1
+    77 000001A4 C4C17E16EF                  vmovshdup ymm5, ymm15
+    78 000001A9 C57E16C8                    vmovshdup ymm9, ymm0
+    79 000001AD C5FE12D7                    vmovsldup ymm2, ymm7
+    80 000001B1 C4427917FF                  vptest xmm15, xmm15
+    81 000001B6 C442791CC0                  vpabsb xmm8, xmm8
+    82 000001BB C4E27917CC                  vptest xmm1, xmm4
+    83 000001C0 C4E27D0FC7                  vtestpd ymm0, ymm7
+    84 000001C5 C4E27D1D3C25-               vpabsw ymm7, [later64]
+    84 000001CB [4F150000]         
+    85 000001CF C4E27D1E3D2CFEFFFF          vpabsd ymm7, yword [rel here64+4]
+    86 000001D8 C4E279DBFC                  vaesimc xmm7, xmm4
+    87 000001DD C4E279DBA424001000-         vaesimc xmm4, [rsp+0x1000]
+    87 000001E6 00                 
+    88 000001E7 C46279DBC4                  vaesimc xmm8, xmm4
+    89 000001EC C5782FE9                    vcomiss xmm13, xmm1
+    90 000001F0 C4C1782E38                  vucomiss xmm7, dword [r8]
+    91 000001F5 C5782EFC                    vucomiss xmm15, xmm4
+    92 000001F9 C441792FF8                  vcomisd xmm15, xmm8
+    93 000001FE C5F92E648C05                vucomisd xmm4, [rsp+rcx*4+5]
+    94 00000204 C4C1792F3F                  vcomisd xmm7, [r15]
+    95 00000209 C5F85A84B9-                 vcvtps2pd xmm0, qword [rcx+rdi*4+later64]
+    95 0000020E [4F150000]         
+    96 00000212 C5F85ACF                    vcvtps2pd xmm1, xmm7
+    97 00000216 67C4C1785A88800000-         vcvtps2pd xmm1, qword [r8d+128]
+    97 0000021F 00                 
+    98 00000220 C5FC5AC4                    vcvtps2pd ymm0, xmm4
+    99 00000224 C4C17C5AF8                  vcvtps2pd ymm7, xmm8
+   100 00000229 C57C5A25D3FDFFFF            vcvtps2pd ymm12, [rel here64+4]
+   101 00000231 C5FAE6C1                    vcvtdq2pd xmm0, xmm1
+   102 00000235 67C57AE68380000000          vcvtdq2pd xmm8, qword [ebx+128]
+   103 0000023E C5FAE6E0                    vcvtdq2pd xmm4, xmm0
+   104 00000242 C4C17EE6C0                  vcvtdq2pd ymm0, xmm8
+   105 00000247 67C5FEE69100100000          vcvtdq2pd ymm2, [ecx+0x1000]
+   106 00000250 C5FEE6C7                    vcvtdq2pd ymm0, xmm7
+   107 00000254 C4C1795AE7                  vcvtpd2ps xmm4, xmm15
+   108 00000259 C579E6C1                    vcvttpd2dq xmm8, xmm1
+   109 0000025D C4C1795ACD                  vcvtpd2ps xmm1, xmm13
+   110 00000262 C5F95A0DE5120000            vcvtpd2ps xmm1, [rel later64]
+   111 0000026A C4417D5AFF                  vcvtpd2ps xmm15, ymm15
+   112 0000026F C4C1795A20                  vcvtpd2ps xmm4, [r8]
+   113 00000274 67C4A17BE684E8-             vcvtpd2dq xmm0, oword [eax+r13d*8+later64]
+   113 0000027B [4F150000]         
+   114 0000027F C4C17BE6CF                  vcvtpd2dq xmm1, xmm15
+   115 00000284 C57BE63C25-                 vcvtpd2dq xmm15, [later64]
+   115 00000289 [4F150000]         
+   116 0000028D C4C17FE6E4                  vcvtpd2dq xmm4, ymm12
+   117 00000292 C57FE6FF                    vcvtpd2dq xmm15, ymm7
+   118 00000296 67C5FBE68424001000-         vcvtpd2dq xmm0, [esp+0x1000]
+   118 0000029F 00                 
+   119 000002A0 C4E27913F9                  vcvtph2ps xmm7, xmm1
+   120 000002A5 C4C27913A40F001000-         vcvtph2ps xmm4, [r15+rcx+0x1000]
+   120 000002AE 00                 
+   121 000002AF C4E27913E7                  vcvtph2ps xmm4, xmm7
+   122 000002B4 C4E27D133C25-               vcvtph2ps ymm7, [later64]
+   122 000002BA [4F150000]         
+   123 000002BE C4E27D1310                  vcvtph2ps ymm2, oword [rax]
+   124 000002C3 C4627D13E4                  vcvtph2ps ymm12, xmm4
+   125 000002C8 C4C3791DBCB8-               vcvtps2ph [r8+rdi*4+later64], xmm7, 1
+   125 000002CE [4F150000]01       
+   126 000002D3 C4E3791DC780                vcvtps2ph xmm7, xmm0, 0x80
+   127 000002D9 C4E3791D649905FF            vcvtps2ph [rcx+rbx*4+5], xmm4, -1
+   128 000002E1 C4637D1DB800100000-         vcvtps2ph oword [rax+0x1000], ymm15, 0x80
+   128 000002EA 80                 
+   129 000002EB C4E37D1D050FFDFFFF-         vcvtps2ph oword [rel here64+4], ymm0, 0x7f
+   129 000002F4 7F                 
+   130 000002F5 C4237D1D8CB9001000-         vcvtps2ph [rcx+r15*4+0x1000], ymm9, 0x80
+   130 000002FE 0080               
+   131 00000300 67C55A2A7C2405              vcvtsi2ss xmm15, xmm4, [esp+5]
+   132 00000307 C5C22AFF                    vcvtsi2ss xmm7, edi
+   133 0000030B C441422AE8                  vcvtsi2ss xmm13, xmm7, r8d
+   134 00000310 C4C13A2A7805                vcvtsi2ss xmm7, xmm8, [r8+5]
+   135 00000316 C4C15A2AA40F001000-         vcvtsi2ss xmm4, [r15+rcx+0x1000]
+   135 0000031F 00                 
+   136 00000320 C4E1FA2AE5                  vcvtsi2ss xmm4, xmm0, rbp
+   137 00000325 67C5FA2C4705                vcvttss2si eax, dword [edi+5]
+   138 0000032B C57A2D051C120000            vcvtss2si r8d, [rel later64]
+   139 00000333 C57A2CC4                    vcvttss2si r8d, xmm4
+   140 00000337 C461FA2CC7                  vcvttss2si r8, xmm7
+   141 0000033C C461FA2DF8                  vcvtss2si r15, xmm0
+   142 00000341 C4E1FA2C3C25-               vcvttss2si rdi, [later64]
+   142 00000347 [4F150000]         
+   143 0000034B C4413B2AC0                  vcvtsi2sd xmm8, xmm8, r8d
+   144 00000350 C4C17B2AC5                  vcvtsi2sd xmm0, r13d
+   145 00000355 67C5F32A4305                vcvtsi2sd xmm0, xmm1, [ebx+5]
+   146 0000035B C461832A4580                vcvtsi2sd xmm8, xmm15, qword [rbp-128]
+   147 00000361 C5F32A8C1C00100000          vcvtsi2sd xmm1, [rsp+rbx+0x1000]
+   148 0000036A C4E1BB2AE3                  vcvtsi2sd xmm4, xmm8, rbx
+   149 0000036F C5FB2DCC                    vcvtsd2si ecx, xmm4
+   150 00000373 C4A17B2D84F8-               vcvtsd2si eax, qword [rax+r15*8+later64]
+   150 00000379 [4F150000]         
+   151 0000037D C5FB2CFC                    vcvttsd2si edi, xmm4
+   152 00000381 C4E1FB2DC1                  vcvtsd2si rax, xmm1
+   153 00000386 67C461FB2C87800000-         vcvttsd2si r8, [edi+128]
+   153 0000038F 00                 
+   154 00000390 C4C1FB2D9C24-               vcvtsd2si rbx, qword [r12+later64]
+   154 00000396 [4F150000]         
+   155 0000039A C5F0C283[4F150000]-         vcmpps xmm0, xmm1, [rbx+later64], 0x80
+   155 000003A2 80                 
+   156 000003A3 C510C22C2401                vcmpps xmm13, oword [rsp], 1
+   157 000003A9 C578C2848D80000000-         vcmpps xmm8, xmm0, oword [rbp+rcx*4+128], 0x80
+   157 000003B2 80                 
+   158 000003B3 C534C23D48FCFFFF80          vcmpps ymm15, ymm9, yword [rel here64+4], 0x80
+   159 000003BC C4A17CC204217F              vcmpps ymm0, [rcx+r12], 0x7f
+   160 000003C3 67C5ECC2A900100000-         vcmpps ymm5, ymm2, [ecx+0x1000], 1
+   160 000003CC 01                 
+   161 000003CD C4C110C2E01B                vcmpfalse_osps xmm4, xmm13, xmm8
+   162 000003D3 C48158C2A427001000-         vcmpeqps xmm4, oword [r15+r12+0x1000]
+   162 000003DC 0000               
+   163 000003DE C44138C2EF14                vcmpneq_usps xmm13, xmm8, xmm15
+   164 000003E4 C534C2CF1B                  vcmpfalse_osps ymm9, ymm9, ymm7
+   165 000003E9 C44134C2CF01                vcmplt_osps ymm9, ymm15
+   166 000003EF C4C144C2D701                vcmpltps ymm2, ymm7, ymm15
+   167 000003F5 C5C1C2E4FF                  vcmppd xmm4, xmm7, xmm4, -1
+   168 000003FA C4A159C264798005            vcmppd xmm4, [rcx+r15*2-128], 5
+   169 00000402 C4C159C2BC3F800000-         vcmppd xmm7, xmm4, oword [r15+rdi+128], 5
+   169 0000040B 0005               
+   170 0000040D C4C105C2EC00                vcmppd ymm5, ymm15, ymm12, 0
+   171 00000413 C4C155C2EF7F                vcmppd ymm5, ymm15, 0x7f
+   172 00000419 C4A11DC284BD800000-         vcmppd ymm0, ymm12, yword [rbp+r15*4+128], 0x80
+   172 00000422 0080               
+   173 00000424 C579C2C709                  vcmpnge_uspd xmm8, xmm0, xmm7
+   174 00000429 C44111C2E806                vcmpnle_uspd xmm13, xmm8
+   175 0000042F C501C245051B                vcmpfalse_ospd xmm8, xmm15, [rbp+5]
+   176 00000435 67C4411DC24D0017            vcmpord_spd ymm9, ymm12, yword [r13d]
+   177 0000043D C5C5C23D0911000017          vcmpord_spd ymm7, yword [rel later64]
+   178 00000446 67C44155C27D0009            vcmpnge_uspd ymm15, ymm5, [r13d]
+   179 0000044E C542C2E980                  vcmpss xmm13, xmm7, xmm1, 0x80
+   180 00000453 C5C2C23DA8FBFFFF00          vcmpss xmm7, dword [rel here64+4], 0
+   181 0000045C 67C572C2B8-                 vcmpss xmm15, xmm1, [eax+later64], 0x80
+   181 00000461 [4F150000]80       
+   182 00000466 C4C17AC2F80D                vcmpge_osss xmm7, xmm0, xmm8
+   183 0000046C C4C17AC2044C0F              vcmptruess xmm0, [r12+rcx*2]
+   184 00000473 C5FAC2E00A                  vcmpngtss xmm4, xmm0, xmm0
+   185 00000478 C5FAC23C25-                 vcmptrue_uqss xmm7, xmm0, [here64]
+   185 0000047D [00000000]0F       
+   186 00000482 C4C15AC2E01F                vcmptrue_usss xmm4, xmm8
+   187 00000488 C582C244AF8009              vcmpnge_usss xmm0, xmm15, [rdi+rbp*4-128]
+   188 0000048F C4C173C2CDFF                vcmpsd xmm1, xmm1, xmm13, 255
+   189 00000495 C4A15BC2A47B-               vcmpsd xmm4, [rbx+r15*2+later64], 0x7f
+   189 0000049B [4F150000]7F       
+   190 000004A0 C55BC2E980                  vcmpsd xmm13, xmm4, xmm1, 0x80
+   191 000004A5 C503C2C70B                  vcmpfalse_oqsd xmm8, xmm15, xmm7
+   192 000004AA C5DBC2650505                vcmpnlt_ussd xmm4, [rbp+5]
+   193 000004B0 C55BC2E809                  vcmpngesd xmm13, xmm4, xmm0
+   194 000004B5 67C42140C66CA80580          vshufps xmm13, xmm7, [eax+r13d*4+5], 0x80
+   195 000004BE C4C158C6E780                vshufps xmm4, xmm15, 0x80
+   196 000004C4 C590C67CE8807F              vshufps xmm7, xmm13, oword [rax+rbp*8-128], 0x7f
+   197 000004CB C4C11CC6FCFF                vshufps ymm7, ymm12, ymm12, -1
+   198 000004D1 67C504C6BB-                 vshufps ymm15, [ebx+later64], 0
+   198 000004D6 [4F150000]00       
+   199 000004DB C544C6FA00                  vshufps ymm15, ymm7, ymm2, 0
+   200 000004E0 C559C6C001                  vshufpd xmm8, xmm4, xmm0, 1
+   201 000004E5 C539C6042480                vshufpd xmm8, [rsp], 0x80
+   202 000004EB C5F1C6FC01                  vshufpd xmm7, xmm1, xmm4, 1
+   203 000004F0 C4C155C6143CFF              vshufpd ymm2, ymm5, [r12+rdi], 255
+   204 000004F7 C4C17DC6C701                vshufpd ymm0, ymm15, 1
+   205 000004FD 67C4C155C6AC80-             vshufpd ymm5, ymm5, [r8d+eax*4+later64], 0x80
+   205 00000504 [4F150000]80       
+   206 00000509 C4431140E8FF                vdpps xmm13, xmm13, xmm8, -1
+   207 0000050F C4E3590CE780                vblendps xmm4, xmm7, 0x80
+   208 00000515 C4E34140FF00                vdpps xmm7, xmm7, xmm7, 0
+   209 0000051B C463450D2425-               vblendpd ymm12, ymm7, [here64], 0
+   209 00000521 [00000000]00       
+   210 00000526 C4633502C8FF                vpblendd ymm9, ymm0, 255
+   211 0000052C C4E33540ED7F                vdpps ymm5, ymm9, ymm5, 0x7f
+   212 00000532 C4E35941C8FF                vdppd xmm1, xmm4, xmm0, -1
+   213 00000538 C4C37141CD7F                vdppd xmm1, xmm13, 0x7f
+   214 0000053E C4A37141BCBD001000-         vdppd xmm7, xmm1, [rbp+r15*4+0x1000], 5
+   214 00000547 0005               
+   215 00000549 C463F1CFBCE8-               vgf2p8affineinvqb xmm15, xmm1, oword [rax+rbp*8+later64], 0x80
+   215 0000054F [4F150000]80       
+   216 00000554 C44391CF6CC00501            vgf2p8affineinvqb xmm13, [r8+rax*8+5], 1
+   217 0000055C C4C3C1CFCFFF                vgf2p8affineinvqb xmm1, xmm7, xmm15, -1
+   218 00000562 C4E39DCFC500                vgf2p8affineinvqb ymm0, ymm12, ymm5, 0
+   219 00000568 67C4E3EDCF53807F            vgf2p8affineinvqb ymm2, yword [ebx-128], 0x7f
+   220 00000570 C463B5CE2425-               vgf2p8affineqb ymm12, ymm9, [later64], 0x80
+   220 00000576 [4F150000]80       
+   221 0000057B C4637144BC24001000-         vpclmulhqlqdq xmm15, xmm1, oword [rsp+0x1000]
+   221 00000584 0001               
+   222 00000586 C4C37144480510              vpclmullqhqdq xmm1, [r8+5]
+   223 0000058D C4E35944E411                vpclmulhqhqdq xmm4, xmm4, xmm4
+   224 00000593 C4C33544C400                vpclmullqlqdq ymm0, ymm9, ymm12
+   225 00000599 C4630544FA11                vpclmulhqhqdq ymm15, ymm2
+   226 0000059F C4E37D44FD10                vpclmullqhqdq ymm7, ymm0, ymm5
+   227 000005A5 C4E37908FFFF                vroundps xmm7, xmm7, -1
+   228 000005AB C4E379098C68800000-         vroundpd xmm1, [rax+rbp*2+128], 255
+   228 000005B4 00FF               
+   229 000005B6 C44379094705FF              vroundpd xmm8, [r15+5], 255
+   230 000005BD 67C4E37D09ACDC-             vroundpd ymm5, [esp+ebx*8+later64], 255
+   230 000005C4 [4F150000]FF       
+   231 000005C9 C4C37D090705                vroundpd ymm0, [r15], 5
+   232 000005CF C4437D082408FF              vroundps ymm12, [r8+rcx], 255
+   233 000005D6 C4635921C100                vinsertps xmm8, xmm4, xmm1, 0
+   234 000005DC C4E35921E7FF                vinsertps xmm4, xmm7, -1
+   235 000005E2 C4E3010A0D18FAFFFF-         vroundss xmm1, xmm15, [rel here64+4], 255
+   235 000005EB FF                 
+   236 000005EC C443390BF800                vroundsd xmm15, xmm8, xmm8, 0
+   237 000005F2 C463390BC0FF                vroundsd xmm8, xmm0, -1
+   238 000005F8 C4E3010B788005              vroundsd xmm7, xmm15, [rax-128], 5
+   239 000005FF C4E379620DFBF9FFFF-         vpcmpistrm xmm1, [rel here64+4], 255
+   239 00000608 FF                 
+   240 00000609 67C4A3796204C401            vpcmpistrm xmm0, [esp+r8d*8], 1
+   241 00000611 C46379DFFC80                vaeskeygenassist xmm15, xmm4, 0x80
+   242 00000617 C4C3714A7F05F0              vblendvps xmm7, xmm1, [r15+5], xmm15
+   243 0000061E C4E3794A450540              vblendvps xmm0, [rbp+5], xmm4
+   244 00000625 67C463414BBC248000-         vblendvpd xmm15, xmm7, [esp+128], xmm1
+   244 0000062E 000010             
+   245 00000631 C4637D4B89-                 vblendvpd ymm9, ymm0, yword [rcx+later64], ymm15
+   245 00000636 [4F150000]F0       
+   246 0000063B C4431D4AE790                vblendvps ymm12, ymm15, ymm9
+   247 00000641 C4431D4BCC90                vblendvpd ymm9, ymm12, ymm12, ymm9
+   248 00000647 C5F970A49980000000-         vpshufd xmm4, [rcx+rbx*4+128], 0
+   248 00000650 00                 
+   249 00000651 C579707D007F                vpshufd xmm15, oword [rbp], 0x7f
+   250 00000657 67C5F970BCB9-               vpshufd xmm7, [ecx+edi*4+later64], -1
+   250 0000065D [4F150000]FF       
+   251 00000662 C5FD703DE40E000001          vpshufd ymm7, [rel later64], 1
+   252 0000066B C4417D70FCFF                vpshufd ymm15, ymm12, 255
+   253 00000671 C4C17D708780000000-         vpshufd ymm0, yword [r15+128], 1
+   253 0000067A 01                 
+   254 0000067B C4817A708C84800000-         vpshufhw xmm1, [r12+r8*4+128], 1
+   254 00000684 0001               
+   255 00000686 C4A17A708CFB001000-         vpshufhw xmm1, [rbx+r15*8+0x1000], 1
+   255 0000068F 0001               
+   256 00000691 C5FA703FFF                  vpshufhw xmm7, [rdi], -1
+   257 00000696 67C5FE705305FF              vpshufhw ymm2, [ebx+5], 255
+   258 0000069D C57E70F800                  vpshufhw ymm15, ymm0, 0
+   259 000006A2 C4C17E707C248000            vpshufhw ymm7, [r12-128], 0
+   260 000006AA C4C17B70BF80000000-         vpshuflw xmm7, [r15+128], 255
+   260 000006B3 FF                 
+   261 000006B4 C5FB70CF7F                  vpshuflw xmm1, xmm7, 0x7f
+   262 000006B9 C5FB70CC80                  vpshuflw xmm1, xmm4, 0x80
+   263 000006BE C5FF70EDFF                  vpshuflw ymm5, ymm5, 255
+   264 000006C3 C4C17F70E980                vpshuflw ymm5, ymm9, 0x80
+   265 000006C9 C4C17F7090-                 vpshuflw ymm2, [r8+later64], 5
+   265 000006CE [4F150000]05       
+   266 000006D3 C4C2590C8C24800000-         vpermilps xmm1, xmm4, [r12+128]
+   266 000006DC 00                 
+   267 000006DD C462110CE8                  vpermilps xmm13, xmm0
+   268 000006E2 C462390DAD80000000          vpermilpd xmm13, xmm8, [rbp+128]
+   269 000006EB C4627D0CF8                  vpermilps ymm15, ymm0, ymm0
+   270 000006F0 C4C27D0DC1                  vpermilpd ymm0, ymm9
+   271 000006F5 C4E2350C7805                vpermilps ymm7, ymm9, yword [rax+5]
+   272 000006FB C4437904FD05                vpermilps xmm15, xmm13, 5
+   273 00000701 C4E379047B0501              vpermilps xmm7, [rbx+5], 1
+   274 00000708 C4637905E901                vpermilpd xmm13, xmm1, 1
+   275 0000070E 67C4E37D051080              vpermilpd ymm2, yword [eax], 0x80
+   276 00000715 C4C37D04BC04001000-         vpermilps ymm7, [r12+rax+0x1000], 0
+   276 0000071E 0000               
+   277 00000720 C4E37D04D5FF                vpermilps ymm2, ymm5, -1
+   278 00000726 67C4E21D169424-             vpermps ymm2, ymm12, yword [esp+later64]
+   278 0000072D [4F150000]         
+   279 00000731 C4E24516FF                  vpermps ymm7, ymm7
+   280 00000736 C4427D16F9                  vpermps ymm15, ymm0, ymm9
+   281 0000073B C443FD00F905                vpermq ymm15, ymm9, 5
+   282 00000741 C443FD01E4FF                vpermpd ymm12, ymm12, 255
+   283 00000747 C463FD01C800                vpermpd ymm9, ymm0, 0
+   284 0000074D C4E345062C25-               vperm2f128 ymm5, ymm7, [later64], 1
+   284 00000753 [4F150000]01       
+   285 00000758 C4E355462C25-               vperm2i128 ymm5, [here64], 5
+   285 0000075E [00000000]05       
+   286 00000763 C4E35546FF80                vperm2i128 ymm7, ymm5, ymm7, 0x80
+   287 00000769 C4E31D18D180                vinsertf128 ymm2, ymm12, xmm1, 0x80
+   288 0000076F C4633538CC7F                vinserti128 ymm9, xmm4, 0x7f
+   289 00000775 C4633538CCFF                vinserti128 ymm9, ymm9, xmm4, 255
+   290 0000077B C4437D39CD7F                vextracti128 xmm13, ymm9, 0x7f
+   291 00000781 67C4A37D39BC450010-         vextracti128 oword [ebp+r8d*2+0x1000], ymm7, 255
+   291 0000078A 0000FF             
+   292 0000078D C4E37D39D005                vextracti128 xmm0, ymm2, 5
+   293 00000793 C4E27D5AA880000000          vbroadcasti128 ymm5, oword [rax+128]
+   294 0000079C C4427D5A3C24                vbroadcasti128 ymm15, [r12]
+   295 000007A2 C4E27D1A87-                 vbroadcastf128 ymm0, oword [rdi+later64]
+   295 000007A7 [4F150000]         
+   296 000007AB 67C4E2791807                vbroadcastss xmm0, dword [edi]
+   297 000007B1 C4E27918CF                  vbroadcastss xmm1, xmm7
+   298 000007B6 C4E27918FC                  vbroadcastss xmm7, xmm4
+   299 000007BB C4427D18B880000000          vbroadcastss ymm15, dword [r8+128]
+   300 000007C4 C4627D18E0                  vbroadcastss ymm12, xmm0
+   301 000007C9 67C4A27D18BCC5-             vbroadcastss ymm7, [ebp+r8d*8+later64]
+   301 000007D0 [4F150000]         
+   302 000007D4 C4E2795900                  vpbroadcastq xmm0, qword [rax]
+   303 000007D9 C4627959C0                  vpbroadcastq xmm8, xmm0
+   304 000007DE C4E279592425-               vpbroadcastq xmm4, [later64]
+   304 000007E4 [4F150000]         
+   305 000007E8 C4E27D59EC                  vpbroadcastq ymm5, xmm4
+   306 000007ED 67C4E27D19AC6B0010-         vbroadcastsd ymm5, [ebx+ebp*2+0x1000]
+   306 000007F6 0000               
+   307 000007F8 C4E27D5938                  vpbroadcastq ymm7, [rax]
+   308 000007FD C4E27978E4                  vpbroadcastb xmm4, xmm4
+   309 00000802 C4C27978C5                  vpbroadcastb xmm0, xmm13
+   310 00000807 C4E27978C8                  vpbroadcastb xmm1, xmm0
+   311 0000080C C4E27D78C0                  vpbroadcastb ymm0, xmm0
+   312 00000811 C4E27D78D0                  vpbroadcastb ymm2, xmm0
+   313 00000816 C4627D78F9                  vpbroadcastb ymm15, xmm1
+   314 0000081B C4627978B980000000          vpbroadcastb xmm15, [rcx+128]
+   315 00000824 C462797883-                 vpbroadcastb xmm8, byte [rbx+later64]
+   315 00000829 [4F150000]         
+   316 0000082D C46279786D00                vpbroadcastb xmm13, [rbp]
+   317 00000833 C4E27D78ACA8800000-         vpbroadcastb ymm5, byte [rax+rbp*4+128]
+   317 0000083C 00                 
+   318 0000083D C4E27D78442480              vpbroadcastb ymm0, [rsp-128]
+   319 00000844 C4E27D782C25-               vpbroadcastb ymm5, [here64]
+   319 0000084A [00000000]         
+   320 0000084E C4C279798C24800000-         vpbroadcastw xmm1, word [r12+128]
+   320 00000857 00                 
+   321 00000858 C4E27979FC                  vpbroadcastw xmm7, xmm4
+   322 0000085D C4E27979B9-                 vpbroadcastw xmm7, [rcx+later64]
+   322 00000862 [4F150000]         
+   323 00000866 C4C27D79C7                  vpbroadcastw ymm0, xmm15
+   324 0000086B C4E27D79F8                  vpbroadcastw ymm7, xmm0
+   325 00000870 67C4E27D793B                vpbroadcastw ymm7, [ebx]
+   326 00000876 C46279233C25-               vpmovsxwd xmm15, qword [later64]
+   326 0000087C [4F150000]         
+   327 00000880 C4E27925C1                  vpmovsxdq xmm0, xmm1
+   328 00000885 C4627935E9                  vpmovzxdq xmm13, xmm1
+   329 0000088A C4E27D23E8                  vpmovsxwd ymm5, xmm0
+   330 0000088F C4627D25C9                  vpmovsxdq ymm9, xmm1
+   331 00000894 C4C27D258000100000          vpmovsxdq ymm0, [r8+0x1000]
+   332 0000089D C4C27934F8                  vpmovzxwq xmm7, xmm8
+   333 000008A2 C4C27924FD                  vpmovsxwq xmm7, xmm13
+   334 000008A7 C4627934C1                  vpmovzxwq xmm8, xmm1
+   335 000008AC C4C27D21C5                  vpmovsxbd ymm0, xmm13
+   336 000008B1 C4227D318C81001000-         vpmovzxbd ymm9, [rcx+r8*4+0x1000]
+   336 000008BA 00                 
+   337 000008BB C4C27D21C7                  vpmovsxbd ymm0, xmm15
+   338 000008C0 C46279224500                vpmovsxbq xmm8, [rbp]
+   339 000008C6 C4427932E8                  vpmovzxbq xmm13, xmm8
+   340 000008CB C4627932C4                  vpmovzxbq xmm8, xmm4
+   341 000008D0 67C4627D2220                vpmovsxbq ymm12, dword [eax]
+   342 000008D6 C4C27D22ED                  vpmovsxbq ymm5, xmm13
+   343 000008DB C4E27D223D6B0C0000          vpmovsxbq ymm7, dword [rel later64]
+   344 000008E4 C5F1D2FF                    vpsrld xmm7, xmm1, xmm7
+   345 000008E8 C539E2C0                    vpsrad xmm8, xmm0
+   346 000008EC C5B9D2C9                    vpsrld xmm1, xmm8, xmm1
+   347 000008F0 C44135F3E0                  vpsllq ymm12, ymm9, xmm8
+   348 000008F5 C5FDF2C7                    vpslld ymm0, xmm7
+   349 000008F9 C4C135E1C7                  vpsraw ymm0, ymm9, xmm15
+   350 000008FE C4C10172D0FF                vpsrld xmm15, xmm8, 255
+   351 00000904 C4C11173D5FF                vpsrlq xmm13, 255
+   352 0000090A C5F973D105                  vpsrlq xmm0, xmm1, 5
+   353 0000090F C58573D77F                  vpsrlq ymm15, ymm7, 0x7f
+   354 00000914 C4C13572D1FF                vpsrld ymm9, -1
+   355 0000091A C4C10572D7FF                vpsrld ymm15, ymm15, -1
+   356 00000920 C5D972E005                  vpsrad xmm4, xmm0, 5
+   357 00000925 C5F172E105                  vpsrad xmm1, 5
+   358 0000092A C59172E07F                  vpsrad xmm13, xmm0, 0x7f
+   359 0000092F C4C10571E701                vpsraw ymm15, ymm15, 1
+   360 00000935 C5D572E5FF                  vpsrad ymm5, -1
+   361 0000093A C5D572E7FF                  vpsrad ymm5, ymm7, 255
+   362 0000093F C58171F400                  vpsllw xmm15, xmm4, 0
+   363 00000944 C5F973F005                  vpsllq xmm0, 5
+   364 00000949 C59173F400                  vpsllq xmm13, xmm4, 0
+   365 0000094E C5FD71F7FF                  vpsllw ymm0, ymm7, 255
+   366 00000953 C4C10573F705                vpsllq ymm15, 5
+   367 00000959 C5B573F2FF                  vpsllq ymm9, ymm2, -1
+   368 0000095E C5C173F801                  vpslldq xmm7, xmm0, 1
+   369 00000963 C5F973F8FF                  vpslldq xmm0, -1
+   370 00000968 C5B973FCFF                  vpslldq xmm8, xmm4, 255
+   371 0000096D C5C573FA7F                  vpslldq ymm7, ymm2, 0x7f
+   372 00000972 C4C10573FF01                vpslldq ymm15, 1
+   373 00000978 C4C17D73DCFF                vpsrldq ymm0, ymm12, -1
+   374 0000097E C4C17828CF                  vmovaps xmm1, xmm15
+   375 00000983 C5F8103DC40B0000            vmovups xmm7, [rel later64]
+   376 0000098B C578102D71F6FFFF            vmovups xmm13, [rel here64+4]
+   377 00000993 67C4017C283CA8              vmovaps ymm15, yword [r8d+r13d*4]
+   378 0000099A C57C2824C1                  vmovaps ymm12, yword [rcx+rax*8]
+   379 0000099F C4417C28C9                  vmovaps ymm9, ymm9
+   380 000009A4 C4C178114CA805              vmovups [r8+rbp*4+5], xmm1
+   381 000009AB 67C57811A9-                 vmovups [ecx+later64], xmm13
+   381 000009B0 [4F150000]         
+   382 000009B4 C5F8113C1B                  vmovups oword [rbx+rbx], xmm7
+   383 000009B9 C5FC111425-                 vmovups [later64], ymm2
+   383 000009BE [4F150000]         
+   384 000009C2 67C57C113F                  vmovups yword [edi], ymm15
+   385 000009C7 C5FC115500                  vmovups [rbp], ymm2
+   386 000009CC 67C4C1791088800000-         vmovupd xmm1, oword [r8d+128]
+   386 000009D5 00                 
+   387 000009D6 C57928444505                vmovapd xmm8, oword [rbp+rax*2+5]
+   388 000009DC C5F910CC                    vmovupd xmm1, xmm4
+   389 000009E0 C57D28A42B00100000          vmovapd ymm12, [rbx+rbp+0x1000]
+   390 000009E9 C57D10A080000000            vmovupd ymm12, [rax+128]
+   391 000009F1 C5FD28C7                    vmovapd ymm0, ymm7
+   392 000009F5 C5F9298700100000            vmovapd oword [rdi+0x1000], xmm0
+   393 000009FD C5F92903                    vmovapd [rbx], xmm0
+   394 00000A01 C4417911AC07001000-         vmovupd oword [r15+rax+0x1000], xmm13
+   394 00000A0A 00                 
+   395 00000A0B 67C5FD29BF00100000          vmovapd [edi+0x1000], ymm7
+   396 00000A14 C5FD29145B                  vmovapd yword [rbx+rbx*2], ymm2
+   397 00000A19 67C5FD1139                  vmovupd [ecx], ymm7
+   398 00000A1E C5FA6F640480                vmovdqu xmm4, [rsp+rax-128]
+   399 00000A24 C57A6FAD80000000            vmovdqu xmm13, [rbp+128]
+   400 00000A2C C57A6FEC                    vmovdqu xmm13, xmm4
+   401 00000A30 C4217E6F2424                vmovdqu ymm12, [rsp+r12]
+   402 00000A36 C5FE6FD0                    vmovdqu ymm2, ymm0
+   403 00000A3A C5FE6F28                    vmovdqu ymm5, yword [rax]
+   404 00000A3E 67C5FA7F7D80                vmovdqu oword [ebp-128], xmm7
+   405 00000A44 C5FA7F8080000000            vmovdqu oword [rax+128], xmm0
+   406 00000A4C C4417A7FAC24001000-         vmovdqu oword [r12+0x1000], xmm13
+   406 00000A55 00                 
+   407 00000A56 C5FE7F845B80000000          vmovdqu [rbx+rbx*2+128], ymm0
+   408 00000A5F 67C4C17E7F5500              vmovdqu [r13d], ymm2
+   409 00000A66 C5FE7F941980000000          vmovdqu [rcx+rbx+128], ymm2
+   410 00000A6F C5FD6FD7                    vmovqqa ymm2, ymm7
+   411 00000A73 C5FD6F7C2480                vmovqqa ymm7, yword [rsp-128]
+   412 00000A79 C57D6F2425-                 vmovqqa ymm12, yword [here64]
+   412 00000A7E [00000000]         
+   413 00000A82 C4017D7F8C24-               vmovqqa yword [r12+r12+later64], ymm9
+   413 00000A88 [4F150000]         
+   414 00000A8C 67C5FD7FAF00100000          vmovqqa yword [edi+0x1000], ymm5
+   415 00000A95 C5FD7FBB[4F150000]          vmovqqa [rbx+later64], ymm7
+   416 00000A9D C4C17E6FF9                  vmovqqu ymm7, ymm9
+   417 00000AA2 C57E6FFA                    vmovqqu ymm15, ymm2
+   418 00000AA6 C4C17E6FBC24-               vmovqqu ymm7, [r12+later64]
+   418 00000AAC [4F150000]         
+   419 00000AB0 67C4A17E7F3C6C              vmovqqu yword [esp+r13d*2], ymm7
+   420 00000AB7 C57E7F0D900A0000            vmovqqu [rel later64], ymm9
+   421 00000ABF 67C57E7F4C4380              vmovqqu [ebx+eax*2-128], ymm9
+   422 00000AC6 C5FBF00D810A0000            vlddqu xmm1, [rel later64]
+   423 00000ACE C5FBF025790A0000            vlddqu xmm4, oword [rel later64]
+   424 00000AD6 C57BF00526F5FFFF            vlddqu xmm8, [rel here64+4]
+   425 00000ADE C4417FF0A424-               vlddqu ymm12, [r12+later64]
+   425 00000AE4 [4F150000]         
+   426 00000AE8 C57FF0A500100000            vlddqu ymm12, [rbp+0x1000]
+   427 00000AF0 C5FFF011                    vlddqu ymm2, [rcx]
+   428 00000AF4 C57FF0BF80000000            vldqqu ymm15, [rdi+128]
+   429 00000AFC C4417FF03F                  vldqqu ymm15, yword [r15]
+   430 00000B01 67C57FF06705                vldqqu ymm12, [edi+5]
+   431 00000B07 C5F82BBC8000100000          vmovntps oword [rax+rax*4+0x1000], xmm7
+   432 00000B10 C5782B442480                vmovntps [rsp-128], xmm8
+   433 00000B16 C5782B2D310A0000            vmovntps [rel later64], xmm13
+   434 00000B1E C57C2B8CAF-                 vmovntps [rdi+rbp*4+later64], ymm9
+   434 00000B23 [4F150000]         
+   435 00000B27 C5FC2BBB[4F150000]          vmovntps [rbx+later64], ymm7
+   436 00000B2F C4A17C2BAC81800000-         vmovntps [rcx+r8*4+128], ymm5
+   436 00000B38 00                 
+   437 00000B39 67C5792B6D05                vmovntpd [ebp+5], xmm13
+   438 00000B3F C5F92B8380000000            vmovntpd [rbx+128], xmm0
+   439 00000B47 C4C1792B4C2480              vmovntpd [r12-128], xmm1
+   440 00000B4E C4217D2B0C43                vmovntpd [rbx+r8*2], ymm9
+   441 00000B54 C4C17D2BAF00100000          vmovntpd [r15+0x1000], ymm5
+   442 00000B5D C5FDE717                    vmovntdq yword [rdi], ymm2
+   443 00000B61 C57DE7BC1F-                 vmovntqq yword [rdi+rbx+later64], ymm15
+   443 00000B66 [4F150000]         
+   444 00000B6A C4417DE78880000000          vmovntqq [r8+128], ymm9
+   445 00000B73 C4C17DE754CF05              vmovntqq yword [r15+rcx*8+5], ymm2
+   446 00000B7A C4E2792A8180000000          vmovntdqa xmm0, [rcx+128]
+   447 00000B83 67C442792A28                vmovntdqa xmm13, oword [r8d]
+   448 00000B89 C442792A44C705              vmovntdqa xmm8, oword [r15+rax*8+5]
+   449 00000B90 C4E27D2A0425-               vmovntdqa ymm0, yword [later64]
+   449 00000B96 [4F150000]         
+   450 00000B9A 67C4E27D2AA9001000-         vmovntdqa ymm5, [ecx+0x1000]
+   450 00000BA3 00                 
+   451 00000BA4 C4427D2ABC24800000-         vmovntdqa ymm15, yword [r12+128]
+   451 00000BAD 00                 
+   452 00000BAE C4C17B128424-               vmovddup xmm0, [r12+later64]
+   452 00000BB4 [4F150000]         
+   453 00000BB8 67C5FB12644905              vmovddup xmm4, qword [ecx+ecx*2+5]
+   454 00000BBF C5FB1203                    vmovddup xmm0, qword [rbx]
+   455 00000BC3 C4417F1208                  vmovddup ymm9, [r8]
+   456 00000BC8 C4C17F12ACAC800000-         vmovddup ymm5, yword [r12+rbp*4+128]
+   456 00000BD1 00                 
+   457 00000BD2 C5FF120425-                 vmovddup ymm0, [here64]
+   457 00000BD7 [00000000]         
+   458 00000BDB C4C10210FF                  vmovss xmm7, xmm15, xmm15
+   459 00000BE0 C5F210CF                    vmovss xmm1, xmm7
+   460 00000BE4 C5C210C7                    vmovss xmm0, xmm7, xmm7
+   461 00000BE8 C57A106CED00                vmovss xmm13, dword [rbp+rbp*8]
+   462 00000BEE C4417A106CB805              vmovss xmm13, dword [r8+rdi*4+5]
+   463 00000BF5 67C5FA1089-                 vmovss xmm1, [ecx+later64]
+   463 00000BFA [4F150000]         
+   464 00000BFE C4C17A117C2480              vmovss [r12-128], xmm7
+   465 00000C05 C57A11AC4580000000          vmovss [rbp+rax*2+128], xmm13
+   466 00000C0E C4C17A1120                  vmovss [r8], xmm4
+   467 00000C13 C5DB10F9                    vmovsd xmm7, xmm4, xmm1
+   468 00000C17 C4C15B10E7                  vmovsd xmm4, xmm15
+   469 00000C1C C4C10310C0                  vmovsd xmm0, xmm15, xmm8
+   470 00000C21 C5FB100B                    vmovsd xmm1, [rbx]
+   471 00000C25 C57B106905                  vmovsd xmm13, [rcx+5]
+   472 00000C2A C5FB10A41B-                 vmovsd xmm4, qword [rbx+rbx+later64]
+   472 00000C2F [4F150000]         
+   473 00000C33 C5FB113C25-                 vmovsd qword [here64], xmm7
+   473 00000C38 [00000000]         
+   474 00000C3C C57B11BB[4F150000]          vmovsd qword [rbx+later64], xmm15
+   475 00000C44 C4417B110440                vmovsd [r8+rax*2], xmm8
+   476 00000C4A C4C17812CF                  vmovhlps xmm1, xmm0, xmm15
+   477 00000C4F C5D812E1                    vmovhlps xmm4, xmm1
+   478 00000C53 C59016C0                    vmovlhps xmm0, xmm13, xmm0
+   479 00000C57 C5101603                    vmovhps xmm8, xmm13, [rbx]
+   480 00000C5B C538120425-                 vmovlps xmm8, [here64]
+   480 00000C60 [00000000]         
+   481 00000C64 C5F012640305                vmovlps xmm4, xmm1, qword [rbx+rax+5]
+   482 00000C6A C5F8136305                  vmovlps qword [rbx+5], xmm4
+   483 00000C6F 67C42178176C4180            vmovhps [ecx+r8d*2-128], xmm13
+   484 00000C77 C4C1781338                  vmovlps [r8], xmm7
+   485 00000C7C C44111122C24                vmovlpd xmm13, xmm13, [r12]
+   486 00000C82 67C511162CEF                vmovhpd xmm13, [edi+ebp*8]
+   487 00000C88 C5D9124105                  vmovlpd xmm0, xmm4, qword [rcx+5]
+   488 00000C8D 67C5F9138C1F800000-         vmovlpd [edi+ebx+128], xmm1
+   488 00000C96 00                 
+   489 00000C97 C5F9138500100000            vmovlpd [rbp+0x1000], xmm0
+   490 00000C9F C44179136C0080              vmovlpd qword [r8+rax-128], xmm13
+   491 00000CA6 C5796EC5                    vmovd xmm8, ebp
+   492 00000CAA C441796EC0                  vmovd xmm8, r8d
+   493 00000CAF C5796E2C47                  vmovd xmm13, dword [rdi+rax*2]
+   494 00000CB4 C4C1797E3C9C                vmovd dword [r12+rbx*4], xmm7
+   495 00000CBA C5F97EFD                    vmovd ebp, xmm7
+   496 00000CBE C5797E3D89080000            vmovd dword [rel later64], xmm15
+   497 00000CC6 67C5FA7E20                  vmovq xmm4, [eax]
+   498 00000CCB C5FA7EC7                    vmovq xmm0, xmm7
+   499 00000CCF C5FA7EC4                    vmovq xmm0, xmm4
+   500 00000CD3 C42179D6BCFD001000-         vmovq [rbp+r15*8+0x1000], xmm15
+   500 00000CDC 00                 
+   501 00000CDD C48179D664C080              vmovq [r8+r8*8-128], xmm4
+   502 00000CE4 C579D607                    vmovq qword [rdi], xmm8
+   503 00000CE8 C4E1F96EFB                  vmovq xmm7, rbx
+   504 00000CED C5FA7E8B[4F150000]          vmovq xmm1, [rbx+later64]
+   505 00000CF5 C57A7E6F80                  vmovq xmm13, [rdi-128]
+   506 00000CFA C579D66980                  vmovq qword [rcx-128], xmm13
+   507 00000CFF C4E1F97EE3                  vmovq rbx, xmm4
+   508 00000D04 C461F97EEC                  vmovq rsp, xmm13
+   509 00000D09 C5F850CC                    vmovmskps ecx, xmm4
+   510 00000D0D C57850E9                    vmovmskps r13d, xmm1
+   511 00000D11 C5F850FC                    vmovmskps edi, xmm4
+   512 00000D15 C4C17C50DC                  vmovmskps ebx, ymm12
+   513 00000D1A C4417C50EC                  vmovmskps r13d, ymm12
+   514 00000D1F C5FC50FD                    vmovmskps edi, ymm5
+   515 00000D23 C5F850C1                    vmovmskps rax, xmm1
+   516 00000D27 C4417850FD                  vmovmskps r15, xmm13
+   517 00000D2C C5F850E7                    vmovmskps rsp, xmm7
+   518 00000D30 C5FC50E0                    vmovmskps rsp, ymm0
+   519 00000D34 C4C17C50E4                  vmovmskps rsp, ymm12
+   520 00000D39 C5FC50FF                    vmovmskps rdi, ymm7
+   521 00000D3D C5F950C7                    vmovmskpd eax, xmm7
+   522 00000D41 C5F950D8                    vmovmskpd ebx, xmm0
+   523 00000D45 C4C17950C8                  vmovmskpd ecx, xmm8
+   524 00000D4A C5FD50E7                    vmovmskpd esp, ymm7
+   525 00000D4E C5FD50E8                    vmovmskpd ebp, ymm0
+   526 00000D52 C4C17D50EC                  vmovmskpd ebp, ymm12
+   527 00000D57 C5F950CF                    vmovmskpd rcx, xmm7
+   528 00000D5B C57950F8                    vmovmskpd r15, xmm0
+   529 00000D5F C4C17950E5                  vmovmskpd rsp, xmm13
+   530 00000D64 C4C17D50DF                  vmovmskpd rbx, ymm15
+   531 00000D69 C4C17D50FC                  vmovmskpd rdi, ymm12
+   532 00000D6E C5FD50E5                    vmovmskpd rsp, ymm5
+   533 00000D72 C579D7EF                    vpmovmskb r13d, xmm7
+   534 00000D76 C5F9D7EC                    vpmovmskb ebp, xmm4
+   535 00000D7A C4C179D7ED                  vpmovmskb ebp, xmm13
+   536 00000D7F C4C17DD7DC                  vpmovmskb ebx, ymm12
+   537 00000D84 C5FDD7DD                    vpmovmskb ebx, ymm5
+   538 00000D88 C5FDD7C8                    vpmovmskb ecx, ymm0
+   539 00000D8C C579D7FF                    vpmovmskb r15, xmm7
+   540 00000D90 C4C179D7EF                  vpmovmskb rbp, xmm15
+   541 00000D95 C4C179D7DD                  vpmovmskb rbx, xmm13
+   542 00000D9A C4C17DD7C4                  vpmovmskb rax, ymm12
+   543 00000D9F C4417DD7C1                  vpmovmskb r8, ymm9
+   544 00000DA4 C57DD7C7                    vpmovmskb r8, ymm7
+   545 00000DA8 C5F9F7C1                    vmaskmovdqu xmm0, xmm1
+   546 00000DAC C579F7EC                    vmaskmovdqu xmm13, xmm4
+   547 00000DB0 C4C179F7E0                  vmaskmovdqu xmm4, xmm8
+   548 00000DB5 C442712D07                  vmaskmovpd xmm8, xmm1, oword [r15]
+   549 00000DBA C462712CAC24001000-         vmaskmovps xmm13, xmm1, [rsp+0x1000]
+   549 00000DC3 00                 
+   550 00000DC4 C4E2592C0D37F2FFFF          vmaskmovps xmm1, xmm4, [rel here64+4]
+   551 00000DCD C4C2452DAF80000000          vmaskmovpd ymm5, ymm7, yword [r15+128]
+   552 00000DD6 67C4221D2DBC41-             vmaskmovpd ymm15, ymm12, [ecx+r8d*2+later64]
+   552 00000DDD [4F150000]         
+   553 00000DE1 C4E27D2D1425-               vmaskmovpd ymm2, ymm0, [here64]
+   553 00000DE7 [00000000]         
+   554 00000DEB C4E2592E0D5B070000          vmaskmovps [rel later64], xmm4, xmm1
+   555 00000DF4 C4E2592F8380000000          vmaskmovpd [rbx+128], xmm4, xmm0
+   556 00000DFD C462112F3C25-               vmaskmovpd [here64], xmm13, xmm15
+   556 00000E03 [00000000]         
+   557 00000E07 C4C2058E1438                vpmaskmovd yword [r8+rdi], ymm15, ymm2
+   558 00000E0D C4A21D8E3CA7                vpmaskmovd [rdi+r12*4], ymm12, ymm7
+   559 00000E13 67C4E2052E07                vmaskmovps [edi], ymm15, ymm0
+   560 00000E19 C462598C0425-               vpmaskmovd xmm8, xmm4, [here64]
+   560 00000E1F [00000000]         
+   561 00000E23 C4E2598C23                  vpmaskmovd xmm4, [rbx]
+   562 00000E28 C4E2118C2425-               vpmaskmovd xmm4, xmm13, [here64]
+   562 00000E2E [00000000]         
+   563 00000E32 C4A27D8C2C00                vpmaskmovd ymm5, ymm0, [rax+r8]
+   564 00000E38 C4E2458C3B                  vpmaskmovd ymm7, [rbx]
+   565 00000E3D 67C4621D8C8F001000-         vpmaskmovd ymm9, ymm12, [edi+0x1000]
+   565 00000E46 00                 
+   566 00000E47 C4E2918C0DFF060000          vpmaskmovq xmm1, xmm13, [rel later64]
+   567 00000E50 C462B98C00                  vpmaskmovq xmm8, [rax]
+   568 00000E55 C4E2D98C448B80              vpmaskmovq xmm0, xmm4, oword [rbx+rcx*4-128]
+   569 00000E5C C4E2C58CB9-                 vpmaskmovq ymm7, ymm7, [rcx+later64]
+   569 00000E61 [4F150000]         
+   570 00000E65 C462858C3CE9                vpmaskmovq ymm15, [rcx+rbp*8]
+   571 00000E6B C442D58C08                  vpmaskmovq ymm9, ymm5, yword [r8]
+   572 00000E70 C482C18EBCC7800000-         vpmaskmovq [r15+r8*8+128], xmm7, xmm7
+   572 00000E79 00                 
+   573 00000E7A C462D98E05CC060000          vpmaskmovq [rel later64], xmm4, xmm8
+   574 00000E83 C4E2D98E0C25-               vpmaskmovq [later64], xmm4, xmm1
+   574 00000E89 [4F150000]         
+   575 00000E8D 67C4E2B58E11                vpmaskmovq [ecx], ymm9, ymm2
+   576 00000E93 C442FD8E8CC4-               vpmaskmovq yword [r12+rax*8+later64], ymm0, ymm9
+   576 00000E99 [4F150000]         
+   577 00000E9D C4C2B58E444080              vpmaskmovq [r8+rax*2-128], ymm9, ymm0
+   578 00000EA4 C4E37914E37F                vpextrb ebx, xmm4, 0x7f
+   579 00000EAA C4C37914E505                vpextrb r13d, xmm4, 5
+   580 00000EB0 C4E37914E705                vpextrb edi, xmm4, 5
+   581 00000EB6 C4C37914C880                vpextrb r8, xmm1, 0x80
+   582 00000EBC C4C37914E405                vpextrb r12, xmm4, 5
+   583 00000EC2 C4637914C0FF                vpextrb rax, xmm8, -1
+   584 00000EC8 C4C179C5E501                vpextrw esp, xmm13, 1
+   585 00000ECE C4C179C5FF00                vpextrw edi, xmm15, 0
+   586 00000ED4 C4C179C5C5FF                vpextrw eax, xmm13, -1
+   587 00000EDA C5F9C5D880                  vpextrw rbx, xmm0, 0x80
+   588 00000EDF C4C179C5CF7F                vpextrw rcx, xmm15, 0x7f
+   589 00000EE5 C44179C5FD7F                vpextrw r15, xmm13, 0x7f
+   590 00000EEB C4E379150C25-               vpextrw word [here64], xmm1, 1
+   590 00000EF1 [00000000]01       
+   591 00000EF6 C44379152F00                vpextrw [r15], xmm13, 0
+   592 00000EFC C4E379153C25-               vpextrw word [here64], xmm7, 1
+   592 00000F02 [00000000]01       
+   593 00000F07 C4637916ED7F                vpextrd ebp, xmm13, 0x7f
+   594 00000F0D C4637916EC80                vpextrd esp, xmm13, 0x80
+   595 00000F13 C4E37917E07F                vextractps eax, xmm4, 0x7f
+   596 00000F19 C4C37916C7FF                vpextrd r15, xmm0, -1
+   597 00000F1F C4637916C401                vpextrd rsp, xmm8, 1
+   598 00000F25 C4637916E97F                vpextrd rcx, xmm13, 0x7f
+   599 00000F2B C463F9163C25-               vpextrq qword [later64], xmm15, 0x7f
+   599 00000F31 [4F150000]7F       
+   600 00000F36 C423F916BCFD001000-         vpextrq [rbp+r15*8+0x1000], xmm15, -1
+   600 00000F3F 00FF               
+   601 00000F41 C463F9162C25-               vpextrq [later64], xmm13, 0
+   601 00000F47 [4F150000]00       
+   602 00000F4C C4637920FB7F                vpinsrb xmm15, xmm0, bl, 0x7f
+   603 00000F52 C4E359202705                vpinsrb xmm4, [rdi], 5
+   604 00000F58 C4434120ED01                vpinsrb xmm13, xmm7, r13b, 1
+   605 00000F5E C4434120C07F                vpinsrb xmm8, xmm7, r8d, 0x7f
+   606 00000F64 C4E34120FF00                vpinsrb xmm7, edi, 0
+   607 00000F6A C4E33920E7FF                vpinsrb xmm4, xmm8, edi, 255
+   608 00000F70 C5F9C43901                  vpinsrw xmm7, xmm0, word [rcx], 1
+   609 00000F75 C501C4FC05                  vpinsrw xmm15, sp, 5
+   610 00000F7A C40171C48407001000-         vpinsrw xmm8, xmm1, [r15+r8+0x1000], 5
+   610 00000F83 0005               
+   611 00000F85 C591C4CF00                  vpinsrw xmm1, xmm13, edi, 0
+   612 00000F8A C5D9C4E17F                  vpinsrw xmm4, ecx, 0x7f
+   613 00000F8F C591C4C500                  vpinsrw xmm0, xmm13, ebp, 0
+   614 00000F94 C4E30122CD7F                vpinsrd xmm1, xmm15, ebp, 0x7f
+   615 00000F9A C4E35922E0FF                vpinsrd xmm4, eax, -1
+   616 00000FA0 C4634122F9FF                vpinsrd xmm15, xmm7, ecx, -1
+   617 00000FA6 67C443812280-               vpinsrq xmm8, xmm15, [r8d+later64], 1
+   617 00000FAC [4F150000]01       
+   618 00000FB1 C4E3F922C1FF                vpinsrq xmm0, rcx, -1
+   619 00000FB7 C4E3F922C001                vpinsrq xmm0, xmm0, rax, 1
+   620 00000FBD 67C5F8AE17                  vldmxcsr [edi]
+   621 00000FC2 C4C178AE9C24-               vstmxcsr [r12+later64]
+   621 00000FC8 [4F150000]         
+   622 00000FCC C5F8AE5C0780                vstmxcsr [rdi+rax-128]
+   623 00000FD2 67C42279926CB905            vgatherdps xmm13, [ecx+xmm15*4+5], xmm0
+   624 00000FDA 67C4E259900C48              vpgatherdd xmm1, [xmm1*2+eax], xmm4
+   625 00000FE1 C4C2119024FC                vpgatherdd xmm4, [r12+xmm7*8], xmm13
+   626 00000FE7 C42205924C7F05              vgatherdps ymm9, dword [ymm15*2+rdi+5], ymm15
+   627 00000FEE 67C4E235907CD380            vpgatherdd ymm7, [ebx+ymm2*8-128], ymm9
+   628 00000FF6 C4A205922CE4                vgatherdps ymm5, [rsp+ymm12*8], ymm15
+   629 00000FFC C4027191BC47-               vpgatherqd xmm15, dword [xmm8*2+r15+later64], xmm1
+   629 00001002 [4F150000]         
+   630 00001006 67C4423991BC858000-         vpgatherqd xmm15, [xmm0*4+r13d+128], xmm8
+   630 0000100F 0000               
+   631 00001011 67C4625993BC63-             vgatherqps xmm15, [ebx+xmm4*2+later64], xmm4
+   631 00001018 [4F150000]         
+   632 0000101C C4E23D914CD705              vpgatherqd xmm1, dword [rdi+ymm2*8+5], xmm8
+   633 00001023 67C4E2459344A805            vgatherqps xmm0, dword [eax+ymm5*4+5], xmm7
+   634 0000102B 67C42205937C6105            vgatherqps xmm15, [ecx+ymm12*2+5], xmm15
+   635 00001033 C422F9903CBF                vpgatherdq xmm15, qword [rdi+xmm15*4], xmm0
+   636 00001039 C4428192440F80              vgatherdpd xmm8, qword [r15+xmm1-128], xmm15
+   637 00001040 C482F1904CB805              vpgatherdq xmm1, [r8+xmm15*4+5], xmm1
+   638 00001047 C4E28592148D80FFFF-         vgatherdpd ymm2, qword [xmm1*4-128], ymm15
+   638 00001050 FF                 
+   639 00001051 C4E2D5927CCD00              vgatherdpd ymm7, qword [xmm1*8+rbp], ymm5
+   640 00001058 C4C2859294A7-               vgatherdpd ymm2, qword [xmm4*4+r15+later64], ymm15
+   640 0000105E [4F150000]         
+   641 00001062 C4C2919304E0                vgatherqpd xmm0, [xmm4*8+r8], xmm13
+   642 00001068 67C4E2F191BCCC0010-         vpgatherqq xmm7, [esp+xmm1*8+0x1000], xmm1
+   642 00001071 0000               
+   643 00001073 67C4E2C193A4048000-         vgatherqpd xmm4, [esp+xmm0+128], xmm7
+   643 0000107C 0000               
+   644 0000107E 67C4629D9124FF              vpgatherqq ymm12, qword [edi+ymm7*8], ymm12
+   645 00001085 C4E2FD93AC04800000-         vgatherqpd ymm5, [ymm0+rsp+128], ymm0
+   645 0000108E 00                 
+   646 0000108F C4C29D913CFC                vpgatherqq ymm7, [ymm7*8+r12], ymm12
+   647 00001095 C4E239BCE7                  vfnmadd321ps xmm4, xmm8, xmm7
+   648 0000109A 67C4A211B68C00-             vfmaddsub231ps xmm1, xmm13, [eax+r8d+later64]
+   648 000010A1 [4F150000]         
+   649 000010A5 C4C211ACC8                  vfnmadd213ps xmm1, xmm13, xmm8
+   650 000010AA C44205B7FC                  vfmsubadd321ps ymm15, ymm15, ymm12
+   651 000010AF C4E245A738                  vfmsubadd123ps ymm7, ymm7, [rax]
+   652 000010B4 C4421D9AE1                  vfmsub312ps ymm12, ymm12, ymm9
+   653 000010B9 C4E2F9BC8424800000-         vfnmadd231pd xmm0, xmm0, oword [rsp+128]
+   653 000010C2 00                 
+   654 000010C3 C4E2B99E4C4580              vfnmsub132pd xmm1, xmm8, [rbp+rax*2-128]
+   655 000010CA C442D9A8F8                  vfmadd123pd xmm15, xmm4, xmm8
+   656 000010CF C4C285B7EC                  vfmsubadd231pd ymm5, ymm15, ymm12
+   657 000010D4 C4E285BAFD                  vfmsub321pd ymm7, ymm15, ymm5
+   658 000010D9 C46285A6A080000000          vfmaddsub213pd ymm12, ymm15, [rax+128]
+   659 000010E2 C4E201BB642480              vfmsub231ss xmm4, xmm15, [rsp-128]
+   660 000010E9 C4E211B9E0                  vfmadd231ss xmm4, xmm13, xmm0
+   661 000010EE C4C279BFC8                  vfnmsub321ss xmm1, xmm0, xmm8
+   662 000010F3 C462F99FF9                  vfnmsub312sd xmm15, xmm0, xmm1
+   663 000010F8 C442F1ABED                  vfmsub213sd xmm13, xmm1, xmm13
+   664 000010FD C4E2C1A98C24-               vfmadd123sd xmm1, xmm7, qword [rsp+later64]
+   664 00001103 [4F150000]         
+   665 00001107 C463415CEC10                vfmaddsubps xmm13, xmm7, xmm4, xmm1
+   666 0000110D C4E3795DC100                vfmaddsubpd xmm0, xmm1, xmm0
+   667 00001113 C443717D6F8080              vfnmsubpd xmm13, xmm1, oword [r15-128], xmm8
+   668 0000111A C4635579B800100000-         vfnmaddpd ymm15, ymm5, yword [rax+0x1000], ymm0
+   668 00001123 00                 
+   669 00001124 C4E3556DAD80000000-         vfmsubpd ymm5, yword [rbp+128], ymm0
+   669 0000112D 00                 
+   670 0000112E C4635579CA90                vfnmaddpd ymm9, ymm5, ymm2, ymm9
+   671 00001134 C443395FFF40                vfmsubaddpd xmm15, xmm8, xmm15, xmm4
+   672 0000113A C463916C2C2FF0              vfmsubps xmm13, xmm15, oword [rdi+rbp]
+   673 00001141 C483915E0CE440              vfmsubaddps xmm1, xmm13, xmm4, [r12+r12*8]
+   674 00001148 C4636D7CC820                vfnmsubps ymm9, ymm2, ymm0, ymm2
+   675 0000114E C4639D5DA449001000-         vfmaddsubpd ymm12, ymm15, [rcx+rcx*2+0x1000]
+   675 00001157 00F0               
+   676 00001159 C463ED5E64850590            vfmsubaddps ymm12, ymm2, ymm9, yword [rbp+rax*4+5]
+   677 00001161 C463717AF980                vfnmaddss xmm15, xmm1, xmm1, xmm8
+   678 00001167 C4C3797AC5F0                vfnmaddss xmm0, xmm13, xmm15
+   679 0000116D C463597A8500100000-         vfnmaddss xmm8, xmm4, dword [rbp+0x1000], xmm1
+   679 00001176 10                 
+   680 00001177 C4E3B97ABF-                 vfnmaddss xmm7, xmm8, xmm15, [rdi+later64]
+   680 0000117C [4F150000]F0       
+   681 00001181 C4C3716EC8F0                vfmsubss xmm1, xmm8, xmm15
+   682 00001187 C4E3796EE710                vfmsubss xmm4, xmm0, xmm7, xmm1
+   683 0000118D C443797B7C248010            vfnmaddsd xmm15, xmm0, [r12-128], xmm1
+   684 00001195 67C4E3716B8F001000-         vfmaddsd xmm1, [edi+0x1000], xmm4
+   684 0000119E 0040               
+   685 000011A0 C4C3416F0F70                vfmsubsd xmm1, xmm7, [r15], xmm7
+   686 000011A6 C463117FC7D0                vfnmsubsd xmm8, xmm13, xmm7, xmm13
+   687 000011AC C4E3F97F8424800000-         vfnmsubsd xmm0, xmm8, [rsp+128]
+   687 000011B5 0080               
+   688 000011B7 C4E3416FC4F0                vfmsubsd xmm0, xmm7, xmm4, xmm15
+   689 000011BD C4627AB1AC99-               vbcstnebf162ps xmm13, [rcx+rbx*4+later64]
+   689 000011C3 [4F150000]         
+   690 000011C7 C4E27AB101                  vbcstnebf162ps xmm0, word [rcx]
+   691 000011CC C4627AB12CEB                vbcstnebf162ps xmm13, word [rbx+rbp*8]
+   692 000011D2 C4E27EB17D05                vbcstnebf16ps ymm7, word [rbp+5]
+   693 000011D8 C4E27EB1056E030000          vbcstnebf16ps ymm0, [rel later64]
+   694 000011E1 67C4E27EB1944F8000-         vbcstnebf16ps ymm2, [edi+ecx*2+128]
+   694 000011EA 0000               
+   695 000011EC C4C279B12424                vbcstnesh2ps xmm4, word [r12]
+   696 000011F2 C4E279B10425-               vbcstnesh2ps xmm0, [here64]
+   696 000011F8 [00000000]         
+   697 000011FC C4E279B1254A030000          vbcstnesh2ps xmm4, [rel later64]
+   698 00001205 C4E27DB11425-               vbcstnesh2ps ymm2, [here64]
+   698 0000120B [00000000]         
+   699 0000120F 67C4E27DB184AC0010-         vbcstnesh2ps ymm0, word [esp+ebp*4+0x1000]
+   699 00001218 0000               
+   700 0000121A C4627DB17B05                vbcstnesh2ps ymm15, [rbx+5]
+   701 00001220 C4A27AB03C3F                vcvtneebf162ps xmm7, oword [rdi+r15]
+   702 00001226 C4627AB02C25-               vcvtneebf162ps xmm13, [here64]
+   702 0000122C [00000000]         
+   703 00001230 67C4627AB0BC248000-         vcvtneebf162ps xmm15, [esp+128]
+   703 00001239 0000               
+   704 0000123B C4627EB07D80                vcvtneebf162ps ymm15, yword [rbp-128]
+   705 00001241 C4427EB00C24                vcvtneebf162ps ymm9, [r12]
+   706 00001247 C4E27EB06C2405              vcvtneebf162ps ymm5, [rsp+5]
+   707 0000124E 67C4E279B0BC24-             vcvtneeph2ps xmm7, [esp+later64]
+   707 00001255 [4F150000]         
+   708 00001259 C4C279B07805                vcvtneeph2ps xmm7, [r8+5]
+   709 0000125F C4C279B00C24                vcvtneeph2ps xmm1, [r12]
+   710 00001265 C4427DB0A000100000          vcvtneeph2ps ymm12, [r8+0x1000]
+   711 0000126E 67C4E27DB081-               vcvtneeph2ps ymm0, [ecx+later64]
+   711 00001274 [4F150000]         
+   712 00001278 C4E27DB04505                vcvtneeph2ps ymm0, [rbp+5]
+   713 0000127E 67C4E27BB085001000-         vcvtneobf162ps xmm0, [ebp+0x1000]
+   713 00001287 00                 
+   714 00001288 C4427BB0BF-                 vcvtneobf162ps xmm15, [r15+later64]
+   714 0000128D [4F150000]         
+   715 00001291 C4627BB08080000000          vcvtneobf162ps xmm8, [rax+128]
+   716 0000129A C4E27FB0448F80              vcvtneobf162ps ymm0, [rdi+rcx*4-128]
+   717 000012A1 C4627FB0BC24800000-         vcvtneobf162ps ymm15, yword [rsp+128]
+   717 000012AA 00                 
+   718 000012AB C4427FB08880000000          vcvtneobf162ps ymm9, [r8+128]
+   719 000012B4 C46278B03C25-               vcvtneoph2ps xmm15, oword [later64]
+   719 000012BA [4F150000]         
+   720 000012BE C44278B007                  vcvtneoph2ps xmm8, [r15]
+   721 000012C3 67C4E278B083800000-         vcvtneoph2ps xmm0, [ebx+128]
+   721 000012CC 00                 
+   722 000012CD C4427CB08C5C800000-         vcvtneoph2ps ymm9, [r12+rbx*2+128]
+   722 000012D6 00                 
+   723 000012D7 C4227CB0A440001000-         vcvtneoph2ps ymm12, [rax+r8*2+0x1000]
+   723 000012E0 00                 
+   724 000012E1 C4627CB0A000100000          vcvtneoph2ps ymm12, [rax+0x1000]
+   725 000012EA C4E27FCCF8                  vsha512msg1 ymm7, xmm0
+   726 000012EF C4C27FCCC5                  vsha512msg1 ymm0, xmm13
+   727 000012F4 C4627FCCCC                  vsha512msg1 ymm9, xmm4
+   728 000012F9 C4E27FCDFF                  vsha512msg2 ymm7, ymm7
+   729 000012FE C4627FCDCF                  vsha512msg2 ymm9, ymm7
+   730 00001303 C4627FCDFF                  vsha512msg2 ymm15, ymm7
+   731 00001308 C46237CBCC                  vsha512rnds2 ymm9, ymm9, xmm4
+   732 0000130D C4E247CBF9                  vsha512rnds2 ymm7, ymm7, xmm1
+   733 00001312 C46237CBF9                  vsha512rnds2 ymm15, ymm9, xmm1
+   734 00001317 C4E240DAC0                  vsm3msg1 xmm0, xmm7, xmm0
+   735 0000131C C4C270DAC8                  vsm3msg1 xmm1, xmm1, xmm8
+   736 00001321 C46270DAC0                  vsm3msg1 xmm8, xmm1, xmm0
+   737 00001326 C4C241DAE5                  vsm3msg2 xmm4, xmm7, xmm13
+   738 0000132B C46259DAC1                  vsm3msg2 xmm8, xmm4, xmm1
+   739 00001330 C4E271DAE7                  vsm3msg2 xmm4, xmm1, xmm7
+   740 00001335 C44341DEFFFF                vsm3rnds2 xmm15, xmm7, xmm15, -1
+   741 0000133B C4E371DEE180                vsm3rnds2 xmm4, xmm1, xmm1, 0x80
+   742 00001341 C4E379DEC400                vsm3rnds2 xmm0, xmm0, xmm4, 0
+   743 00001347 C46272DAF8                  vsm4key4 xmm15, xmm1, xmm0
+   744 0000134C C4A272DA047B                vsm4key4 xmm0, xmm1, [rbx+r15*2]
+   745 00001352 C4E25ADA8B80000000          vsm4key4 xmm1, xmm4, oword [rbx+128]
+   746 0000135B C4C26EDAD7                  vsm4key4 ymm2, ymm2, ymm15
+   747 00001360 C44246DACF                  vsm4key4 ymm9, ymm7, ymm15
+   748 00001365 C44256DACF                  vsm4key4 ymm9, ymm5, ymm15
+   749 0000136A C4425BDAAF00100000          vsm4rnds4 xmm13, xmm4, [r15+0x1000]
+   750 00001373 C4C273DA8404001000-         vsm4rnds4 xmm0, xmm1, [r12+rax+0x1000]
+   750 0000137C 00                 
+   751 0000137D 67C44273DA7D05              vsm4rnds4 xmm15, xmm1, [r13d+5]
+   752 00001384 C4E21FDAFA                  vsm4rnds4 ymm7, ymm12, ymm2
+   753 00001389 C4E257DAF8                  vsm4rnds4 ymm7, ymm5, ymm0
+   754 0000138E C4421FDAE7                  vsm4rnds4 ymm12, ymm12, ymm15
+   755 00001393 C4C250F29F80000000          andn ebx, ebp, [r15+128]
+   756 0000139C C4A270F28C87800000-         andn ecx, [rdi+r8*4+128]
+   756 000013A5 00                 
+   757 000013A6 C4E258F20D55ECFFFF          andn ecx, esp, [rel here64+4]
+   758 000013AF C4A2E0F26CBF05              andn rbp, rbx, qword [rdi+r15*4+5]
+   759 000013B6 C4E2F0F2CC                  andn rcx, rsp
+   760 000013BB C4C280F20CDC                andn rcx, r15, qword [r12+rbx*8]
+   761 000013C1 C4E240F3DF                  blsi edi, edi
+   762 000013C6 C4E258F3CF                  blsr esp, edi
+   763 000013CB C4E258F3CD                  blsr esp, ebp
+   764 000013D0 C4E2B8F3141B                blsmsk r8, qword [rbx+rbx]
+   765 000013D6 C4C2E0F3D0                  blsmsk rbx, r8
+   766 000013DB 67C4C2D8F35D80              blsi rsp, [r13d-128]
+   767 000013E2 C4C278F5CD                  bzhi ecx, r13d, eax
+   768 000013E7 C44260F5ED                  bzhi r13d, ebx
+   769 000013EC C46260F529                  bzhi r13d, [rcx], ebx
+   770 000013F1 C4A280F5444305              bzhi rax, qword [rbx+r8*2+5], r15
+   771 000013F8 C442D8F5FF                  bzhi r15, rsp
+   772 000013FD C462B8F5C4                  bzhi r8, rsp, r8
+   773 00001402 C46259F74505                shlx r8d, [rbp+5], esp
+   774 00001408 C4E271F7FF                  shlx edi, ecx
+   775 0000140D C4E259F78C9C-               shlx ecx, [rsp+rbx*4+later64], esp
+   775 00001413 [4F150000]         
+   776 00001417 C4E271F7DD                  shlx ebx, ebp, rcx
+   777 0000141C C4E261F7C9                  shlx ecx, rbx
+   778 00001421 C4C271F7C8                  shlx ecx, r8d, rcx
+   779 00001426 C4E2C1F7DB                  shlx rbx, rbx, rdi
+   780 0000142B C442C1F7E4                  shlx r12, rdi
+   781 00001430 C46281F780-                 shlx r8, qword [rax+later64], r15
+   781 00001435 [4F150000]         
+   782 00001439 67C442C1F7A0001000-         shlx r12, qword [r8d+0x1000], edi
+   782 00001442 00                 
+   783 00001443 C4E2F9F7C9                  shlx rcx, eax
+   784 00001448 C4C2C1F7CF                  shlx rcx, r15, edi
+   785 0000144D C46252F7C1                  sarx r8d, ecx, ebp
+   786 00001452 C4E27AF7C0                  sarx eax, eax
+   787 00001457 C4C25AF7FD                  sarx edi, r13d, esp
+   788 0000145C C4E21AF7C5                  sarx eax, ebp, r12
+   789 00001461 C44242F7C0                  sarx r8d, rdi
+   790 00001466 C4E25AF7E8                  sarx ebp, eax, rsp
+   791 0000146B C462D2F7FC                  sarx r15, rsp, rbp
+   792 00001470 C4E2F2F7C9                  sarx rcx, rcx
+   793 00001475 C462FAF7F9                  sarx r15, rcx, rax
+   794 0000147A C442FAF73C9C                sarx r15, qword [r12+rbx*4], eax
+   795 00001480 C4E2C2F7C9                  sarx rcx, edi
+   796 00001485 C482E2F70C00                sarx rcx, [r8+r8], ebx
+   797 0000148B C4C263F7641880              shrx esp, dword [r8+rbx-128], ebx
+   798 00001492 C4E243F7FF                  shrx edi, edi
+   799 00001497 C4E25BF7EB                  shrx ebp, ebx, esp
+   800 0000149C C4E27BF7E8                  shrx ebp, eax, rax
+   801 000014A1 C4E253F7C9                  shrx ecx, rbp
+   802 000014A6 C4E253F7E7                  shrx esp, edi, rbp
+   803 000014AB C4429BF7E7                  shrx r12, r15, r12
+   804 000014B0 C4E2E3F7FF                  shrx rdi, rbx
+   805 000014B5 67C4E283F7A4BC8000-         shrx rsp, qword [esp+edi*4+128], r15
+   805 000014BE 0000               
+   806 000014C0 C4E2D3F7CF                  shrx rcx, rdi, ebp
+   807 000014C5 C4E2C3F7ED                  shrx rbp, edi
+   808 000014CA C4C2E3F7F8                  shrx rdi, r8, ebx
+   809 000014CF C4C27BF6ED                  mulx ebp, eax, r13d
+   810 000014D4 C4E25BF5E5                  pdep esp, ebp
+   811 000014D9 C4C23BF68C24-               mulx ecx, r8d, dword [r12+later64]
+   811 000014DF [4F150000]         
+   812 000014E3 C4E2FBF6DF                  mulx rbx, rax, rdi
+   813 000014E8 C4C2D3F6E8                  mulx rbp, r8
+   814 000014ED C482E3F5A478800000-         pdep rsp, rbx, [r8+r15*2+128]
+   814 000014F6 00                 
+   815 000014F7 C4E27AF5C4                  pext eax, eax, esp
+   816 000014FC C46212F5AF-                 pext r13d, dword [rdi+later64]
+   816 00001501 [4F150000]         
+   817 00001505 C4E272F5AB-                 pext ebp, ecx, dword [rbx+later64]
+   817 0000150A [4F150000]         
+   818 0000150E C4E2F2F5C8                  pext rcx, rcx, rax
+   819 00001513 C4629AF525E8EAFFFF          pext r12, [rel here64+4]
+   820 0000151C C462E2F5F9                  pext r15, rbx, rcx
+   821 00001521 C4E37BF0E301                rorx esp, ebx, 1
+   822 00001527 C4637BF08580000000-         rorx r8d, dword [rbp+128], 0x80
+   822 00001530 80                 
+   823 00001531 C4E37BF0C905                rorx ecx, ecx, 5
+   824 00001537 C463FBF07F807F              rorx r15, qword [rdi-128], 0x7f
+   825 0000153E C4E3FBF005BCEAFFFF-         rorx rax, qword [rel here64+4], 255
+   825 00001547 FF                 
+   826 00001548 C4C3FBF067807F              rorx rsp, qword [r15-128], 0x7f
+   827                                  later64:
+   828 0000154F 90                          nop
+   829                                  
+   830                                  bits 32
+   831                                  here32:
+   832 00001550 C5F877                      vzeroupper
+   833 00001553 C5FC77                      vzeroall
+   834 00001556 C5F0148900100000            vunpcklps xmm1, xmm1, [ecx+0x1000]
+   835 0000155E C5D415FF                    vunpckhps ymm7, ymm5, ymm7
+   836 00001562 C5D95DE0                    vminpd xmm4, xmm4, xmm0
+   837 00001566 C5D55CEF                    vsubpd ymm5, ymm5, ymm7
+   838 0000156A C5C3D08C2400100000          vaddsubps xmm1, xmm7, oword [esp+0x1000]
+   839 00001573 C5D77DC5                    vhsubps ymm0, ymm5, ymm5
+   840 00001577 C5F252CC                    vrsqrtss xmm1, xmm1, xmm4
+   841 0000157B C5FB5F4CC480                vmaxsd xmm1, xmm0, [esp+eax*8-128]
+   842 00001581 C5C174CC                    vpcmpeqb xmm1, xmm7, xmm4
+   843 00001585 C5ED647CDC05                vpcmpgtb ymm7, ymm2, [esp+ebx*8+5]
+   844 0000158B C5F9D58300100000            vpmullw xmm0, xmm0, [ebx+0x1000]
+   845 00001593 C5C5ECAF80000000            vpaddsb ymm5, ymm7, [edi+128]
+   846 0000159B C4E27907F8                  vphsubsw xmm7, xmm0, xmm0
+   847 000015A0 C4E24501FD                  vphaddw ymm7, ymm7, ymm5
+   848 000015A5 C4E279DF6500                vaesdeclast xmm4, xmm0, [ebp]
+   849 000015AB C4E26DDFED                  vaesdeclast ymm5, ymm2, ymm5
+   850 000015B0 C4E2F147C0                  vpsllvq xmm0, xmm1, xmm0
+   851 000015B5 C4E2FD47EA                  vpsllvq ymm5, ymm0, ymm2
+   852 000015BA C5F85101                    vsqrtps xmm0, [ecx]
+   853 000015BE C5FC52FF                    vrsqrtps ymm7, ymm7
+   854 000015C2 C5F951F9                    vsqrtpd xmm7, xmm1
+   855 000015C6 C5FD514180                  vsqrtpd ymm0, [ecx-128]
+   856 000015CB C5FA5BA42480000000          vcvttps2dq xmm4, [esp+128]
+   857 000015D4 C5FE12E8                    vmovsldup ymm5, ymm0
+   858 000015D8 C4E2791EC1                  vpabsd xmm0, xmm1
+   859 000015DD C4E27D0EC0                  vtestps ymm0, ymm0
+   860 000015E2 C4E279410D-                 vphminposuw xmm1, [here32]
+   860 000015E7 [50150000]         
+   861 000015EB C5F82EA43F80000000          vucomiss xmm4, dword [edi+edi+128]
+   862 000015F4 C5F92FF9                    vcomisd xmm7, xmm1
+   863 000015F8 C5F85AE0                    vcvtps2pd xmm4, xmm0
+   864 000015FC C5FC5AC7                    vcvtps2pd ymm0, xmm7
+   865 00001600 C5FAE6C9                    vcvtdq2pd xmm1, xmm1
+   866 00001604 C5FEE6542404                vcvtdq2pd ymm2, [esp+4]
+   867 0000160A C5F9E6C8                    vcvttpd2dq xmm1, xmm0
+   868 0000160E C5FD5ACF                    vcvtpd2ps xmm1, ymm7
+   869 00001612 C5FBE6C9                    vcvtpd2dq xmm1, xmm1
+   870 00001616 C5FBE623                    vcvtpd2dq xmm4, [ebx]
+   871 0000161A C4E279130D-                 vcvtph2ps xmm1, [here32]
+   871 0000161F [50150000]         
+   872 00001623 C4E27D13E8                  vcvtph2ps ymm5, xmm0
+   873 00001628 C4E3791DC105                vcvtps2ph xmm1, xmm0, 5
+   874 0000162E C4E37D1D2D-                 vcvtps2ph oword [later32], ymm5, 0x7f
+   874 00001633 [2C1B0000]7F       
+   875 00001638 C5F22A0B                    vcvtsi2ss xmm1, xmm1, [ebx]
+   876 0000163C C5FA2DC8                    vcvtss2si ecx, xmm0
+   877 00001640 C5DB2ACF                    vcvtsi2sd xmm1, xmm4, edi
+   878 00001644 C5FB2DEF                    vcvtsd2si ebp, xmm7
+   879 00001648 C5D8C2040C7F                vcmpps xmm0, xmm4, [esp+ecx], 0x7f
+   880 0000164E C5C4C2530401                vcmpps ymm2, ymm7, [ebx+4], 1
+   881 00001654 C5C0C2C003                  vcmpunord_qps xmm0, xmm7, xmm0
+   882 00001659 C5C4C2C506                  vcmpnle_usps ymm0, ymm7, ymm5
+   883 0000165E C5D9C2F905                  vcmppd xmm7, xmm4, xmm1, 5
+   884 00001663 C5C5C23CA805                vcmppd ymm7, ymm7, yword [eax+ebp*4], 5
+   885 00001669 C5F9C2CC0A                  vcmpngt_uspd xmm1, xmm0, xmm4
+   886 0000166E C5D5C2FA1A                  vcmpngt_uqpd ymm7, ymm5, ymm2
+   887 00001673 C5DAC2C401                  vcmpss xmm0, xmm4, xmm4, 1
+   888 00001678 C5DAC2046B1F                vcmptrue_usss xmm0, xmm4, [ebx+ebp*2]
+   889 0000167E C5F2C2C005                  vcmpnltss xmm0, xmm1, xmm0
+   890 00001683 C5DBC2448D8005              vcmpsd xmm0, xmm4, qword [ebp+ecx*4-128], 5
+   891 0000168A C5FBC20CEB19                vcmpnge_uqsd xmm1, xmm0, [ebx+ebp*8]
+   892 00001690 C5C0C63B01                  vshufps xmm7, xmm7, [ebx], 1
+   893 00001695 C5C4C66980FF                vshufps ymm5, ymm7, yword [ecx-128], -1
+   894 0000169B C5F9C6F901                  vshufpd xmm7, xmm0, xmm1, 1
+   895 000016A0 C5FDC6C580                  vshufpd ymm0, ymm0, ymm5, 0x80
+   896 000016A5 C4E3710F8780000000-         vpalignr xmm0, xmm1, [edi+128], 0x7f
+   896 000016AE 7F                 
+   897 000016AF C4E36D4015-                 vdpps ymm2, ymm2, [here32], 0x80
+   897 000016B4 [50150000]80       
+   898 000016B9 C4E35941400505              vdppd xmm0, xmm4, [eax+5], 5
+   899 000016C0 C4E3D9CFF8FF                vgf2p8affineinvqb xmm7, xmm4, xmm0, -1
+   900 000016C6 C4E3D5CE2FFF                vgf2p8affineqb ymm5, ymm5, [edi], 255
+   901 000016CC C4E37144F800                vpclmullqlqdq xmm7, xmm1, xmm0
+   902 000016D2 C4E37D446D8001              vpclmulhqlqdq ymm5, ymm0, yword [ebp-128]
+   903 000016D9 C4E379084180FF              vroundps xmm0, oword [ecx-128], -1
+   904 000016E0 C4E37D09C77F                vroundpd ymm0, ymm7, 0x7f
+   905 000016E6 C4E3792100FF                vinsertps xmm0, xmm0, [eax], 255
+   906 000016EC C4E3790B8380000000-         vroundsd xmm0, xmm0, [ebx+128], 0x7f
+   906 000016F5 7F                 
+   907 000016F6 C4E37963E105                vpcmpistri xmm4, xmm1, 5
+   908 000016FC C4E3714A25-                 vblendvps xmm4, xmm1, [later32], xmm7
+   908 00001701 [2C1B0000]70       
+   909 00001706 C4E3454A9424800000-         vblendvps ymm2, ymm7, [esp+128], ymm5
+   909 0000170F 0050               
+   910 00001711 C5F970C97F                  vpshufd xmm1, xmm1, 0x7f
+   911 00001716 C5FD70F8FF                  vpshufd ymm7, ymm0, 255
+   912 0000171B C5FA700D[2C1B0000]-         vpshufhw xmm1, [later32], 5
+   912 00001723 05                 
+   913 00001724 C5FE70FA7F                  vpshufhw ymm7, ymm2, 0x7f
+   914 00001729 C5FB70C805                  vpshuflw xmm1, xmm0, 5
+   915 0000172E C5FF70C201                  vpshuflw ymm0, ymm2, 1
+   916 00001733 C4E2410DC8                  vpermilpd xmm1, xmm7, xmm0
+   917 00001738 C4E26D0CD5                  vpermilps ymm2, ymm2, ymm5
+   918 0000173D C4E379057D00FF              vpermilpd xmm7, oword [ebp], 255
+   919 00001744 C4E37D041105                vpermilps ymm2, [ecx], 5
+   920 0000174A C4E24536D7                  vpermd ymm2, ymm7, ymm7
+   921 0000174F C4E3FD00E800                vpermq ymm5, ymm0, 0
+   922 00001755 C4E37D06C5FF                vperm2f128 ymm0, ymm0, ymm5, 255
+   923 0000175B C4E355386C840580            vinserti128 ymm5, ymm5, [esp+eax*4+5], 0x80
+   924 00001763 C4E37D39544B8005            vextracti128 [ebx+ecx*2-128], ymm2, 5
+   925 0000176B C4E27D5A8100100000          vbroadcasti128 ymm0, oword [ecx+0x1000]
+   926 00001774 C4E279184D80                vbroadcastss xmm1, [ebp-128]
+   927 0000177A C4E27D18D4                  vbroadcastss ymm2, xmm4
+   928 0000177F C4E27959A080000000          vpbroadcastq xmm4, [eax+128]
+   929 00001788 C4E27D19EF                  vbroadcastsd ymm5, xmm7
+   930 0000178D C4E27978E0                  vpbroadcastb xmm4, xmm0
+   931 00001792 C4E27D78F9                  vpbroadcastb ymm7, xmm1
+   932 00001797 C4E279788CFB800000-         vpbroadcastb xmm1, [ebx+edi*8+128]
+   932 000017A0 00                 
+   933 000017A1 C4E27D782D34120000          vpbroadcastb ymm5, byte [0x1234]
+   934 000017AA C4E27979448B05              vpbroadcastw xmm0, word [ebx+ecx*4+5]
+   935 000017B1 C4E27D795504                vpbroadcastw ymm2, [ebp+4]
+   936 000017B7 C4E27923E0                  vpmovsxwd xmm4, xmm0
+   937 000017BC C4E27D358000100000          vpmovzxdq ymm0, [eax+0x1000]
+   938 000017C5 C4E279210D34120000          vpmovsxbd xmm1, [0x1234]
+   939 000017CE C4E27D313F                  vpmovzxbd ymm7, qword [edi]
+   940 000017D3 C4E27922A380000000          vpmovsxbq xmm4, word [ebx+128]
+   941 000017DC C4E27D326D04                vpmovzxbq ymm5, [ebp+4]
+   942 000017E2 C5F9D1F8                    vpsrlw xmm7, xmm0, xmm0
+   943 000017E6 C5C5E1C4                    vpsraw ymm0, ymm7, xmm4
+   944 000017EA C5D971D07F                  vpsrlw xmm4, xmm0, 0x7f
+   945 000017EF C5D571D780                  vpsrlw ymm5, ymm7, 0x80
+   946 000017F4 C5D972E080                  vpsrad xmm4, xmm0, 0x80
+   947 000017F9 C5FD72E280                  vpsrad ymm0, ymm2, 0x80
+   948 000017FE C5F971F47F                  vpsllw xmm0, xmm4, 0x7f
+   949 00001803 C5D571F205                  vpsllw ymm5, ymm2, 5
+   950 00001808 C5F173D801                  vpsrldq xmm1, xmm0, 1
+   951 0000180D C5C573F800                  vpslldq ymm7, ymm0, 0
+   952 00001812 C5F8288C1B80000000          vmovaps xmm1, oword [ebx+ebx+128]
+   953 0000181B C5FC28E8                    vmovaps ymm5, ymm0
+   954 0000181F C5F82964DB05                vmovaps [ebx+ebx*8+5], xmm4
+   955 00001825 C5FC29BCC980000000          vmovaps yword [ecx+ecx*8+128], ymm7
+   956 0000182E C5F96F7C8F80                vmovdqa xmm7, oword [edi+ecx*4-128]
+   957 00001834 C5FD1044DB80                vmovupd ymm0, [ebx+ebx*8-128]
+   958 0000183A C5F97F0D[50150000]          vmovdqa [here32], xmm1
+   959 00001842 C5FD29BC9B80000000          vmovapd [ebx+ebx*4+128], ymm7
+   960 0000184B C5FA6FBC7D00100000          vmovdqu xmm7, oword [ebp+edi*2+0x1000]
+   961 00001854 C5FE6FD5                    vmovdqu ymm2, ymm5
+   962 00001858 C5FA7F3D34120000            vmovdqu [0x1234], xmm7
+   963 00001860 C5FE7F0424                  vmovdqu [esp], ymm0
+   964 00001865 C5FD6F7CC080                vmovqqa ymm7, yword [eax+eax*8-128]
+   965 0000186B C5FD7F3D[50150000]          vmovqqa yword [here32], ymm7
+   966 00001873 C5FE6FC2                    vmovqqu ymm0, ymm2
+   967 00001877 C5FE7F1424                  vmovqqu yword [esp], ymm2
+   968 0000187C C5FBF0BF80000000            vlddqu xmm7, [edi+128]
+   969 00001884 C5FFF03D[50150000]          vlddqu ymm7, [here32]
+   970 0000188C C5FFF0948800100000          vldqqu ymm2, [eax+ecx*4+0x1000]
+   971 00001895 C5F82B4CC880                vmovntps [eax+ecx*8-128], xmm1
+   972 0000189B C5FC2BA800100000            vmovntps [eax+0x1000], ymm5
+   973 000018A3 C5F92B0534120000            vmovntpd [0x1234], xmm0
+   974 000018AB C5FD2B44CF04                vmovntpd yword [edi+ecx*8+4], ymm0
+   975 000018B1 C5FDE7449C05                vmovntqq yword [esp+ebx*4+5], ymm0
+   976 000018B7 C4E2792A443880              vmovntdqa xmm0, [eax+edi-128]
+   977 000018BE C4E27D2ABC87001000-         vmovntdqa ymm7, [edi+eax*4+0x1000]
+   977 000018C7 00                 
+   978 000018C8 C5FB12C9                    vmovddup xmm1, xmm1
+   979 000018CC C5FF1204F9                  vmovddup ymm0, [ecx+edi*8]
+   980 000018D1 C5DA10C4                    vmovss xmm0, xmm4, xmm4
+   981 000018D5 C5FA1064C504                vmovss xmm4, [ebp+eax*8+4]
+   982 000018DB C5FA110484                  vmovss dword [esp+eax*4], xmm0
+   983 000018E0 C5DB10FF                    vmovsd xmm7, xmm4, xmm7
+   984 000018E4 C5FB104504                  vmovsd xmm0, qword [ebp+4]
+   985 000018E9 C5FB11448005                vmovsd qword [eax+eax*4+5], xmm0
+   986 000018EF C5C016C9                    vmovlhps xmm1, xmm7, xmm1
+   987 000018F3 C5D812BC6F80000000          vmovlps xmm7, xmm4, qword [edi+ebp*2+128]
+   988 000018FC C5F8174CE880                vmovhps [eax+ebp*8-128], xmm1
+   989 00001902 C5C11209                    vmovlpd xmm1, xmm7, [ecx]
+   990 00001906 C5F913B900100000            vmovlpd [ecx+0x1000], xmm7
+   991 0000190E C5F96E6380                  vmovd xmm4, dword [ebx-128]
+   992 00001913 C5F97E4B80                  vmovd dword [ebx-128], xmm1
+   993 00001918 C5FA7EC9                    vmovq xmm1, xmm1
+   994 0000191C C5F9D64CCB05                vmovq qword [ebx+ecx*8+5], xmm1
+   995 00001922 C5F850EF                    vmovmskps ebp, xmm7
+   996 00001926 C5FC50CD                    vmovmskps ecx, ymm5
+   997 0000192A C5F950C7                    vmovmskpd eax, xmm7
+   998 0000192E C5FD50C5                    vmovmskpd eax, ymm5
+   999 00001932 C5F9D7C9                    vpmovmskb ecx, xmm1
+  1000 00001936 C5FDD7FF                    vpmovmskb edi, ymm7
+  1001 0000193A C5F9F7E1                    vmaskmovdqu xmm4, xmm1
+  1002 0000193E C4E2592D8D00100000          vmaskmovpd xmm1, xmm4, [ebp+0x1000]
+  1003 00001947 C4E26D2D7D80                vmaskmovpd ymm7, ymm2, [ebp-128]
+  1004 0000194D C4E2792F8100100000          vmaskmovpd oword [ecx+0x1000], xmm0, xmm0
+  1005 00001956 C4E2452F5505                vmaskmovpd [ebp+5], ymm7, ymm2
+  1006 0000195C C4E2418C7C0005              vpmaskmovd xmm7, xmm7, oword [eax+eax+5]
+  1007 00001963 C4E2458C9080000000          vpmaskmovd ymm2, ymm7, yword [eax+128]
+  1008 0000196C C4E2F98C4904                vpmaskmovq xmm1, xmm0, [ecx+4]
+  1009 00001972 C4E2D58C7D00                vpmaskmovq ymm7, ymm5, [ebp]
+  1010 00001978 C4E2D98E3B                  vpmaskmovq [ebx], xmm4, xmm7
+  1011 0000197D C4E2ED8E2C0F                vpmaskmovq yword [edi+ecx], ymm2, ymm5
+  1012 00001983 C4E37914E0FF                vpextrb eax, xmm4, -1
+  1013 00001989 C5F9C5E800                  vpextrw ebp, xmm0, 0
+  1014 0000198E C4E37915470400              vpextrw [edi+4], xmm0, 0
+  1015 00001995 C4E37916C5FF                vpextrd ebp, xmm0, -1
+  1016 0000199B C4E37920C3FF                vpinsrb xmm0, xmm0, ebx, -1
+  1017 000019A1 C5D9C4642B0405              vpinsrw xmm4, xmm4, word [ebx+ebp+4], 5
+  1018 000019A8 C5F9C4CF7F                  vpinsrw xmm1, xmm0, edi, 0x7f
+  1019 000019AD C4E359227C8C0501            vpinsrd xmm7, xmm4, dword [esp+ecx*4+5], 1
+  1020 000019B5 C5F8AE5080                  vldmxcsr [eax-128]
+  1021 000019BA C4E27192647904              vgatherdps xmm4, [xmm7*2+ecx+4], xmm1
+  1022 000019C1 C4E255926CB905              vgatherdps ymm5, dword [ymm7*4+ecx+5], ymm5
+  1023 000019C8 C4E27993043D800000-         vgatherqps xmm0, [xmm7+128], xmm0
+  1023 000019D1 00                 
+  1024 000019D2 C4E25D910415000000-         vpgatherqd xmm0, [ymm2], xmm4
+  1024 000019DB 00                 
+  1025 000019DC C4E2D9907C7905              vpgatherdq xmm7, [xmm7*2+ecx+5], xmm4
+  1026 000019E3 C4E2ED926CC005              vgatherdpd ymm5, [eax+xmm0*8+5], ymm2
+  1027 000019EA C4E2D9910421                vpgatherqq xmm0, qword [xmm4+ecx], xmm4
+  1028 000019F0 C4E2C5916C7F80              vpgatherqq ymm5, qword [ymm7*2+edi-128], ymm7
+  1029 000019F7 C4E271973D-                 vfmsubadd132ps xmm7, xmm1, oword [here32]
+  1029 000019FC [50150000]         
+  1030 00001A00 C4E2459EED                  vfnmsub312ps ymm5, ymm7, ymm5
+  1031 00001A05 C4E2D99C0424                vfnmadd132pd xmm0, xmm4, [esp]
+  1032 00001A0B C4E2D5A82B                  vfmadd213pd ymm5, ymm5, [ebx]
+  1033 00001A10 C4E259A9E7                  vfmadd213ss xmm4, xmm4, xmm7
+  1034 00001A15 C4E2F1AF848D800000-         vfnmsub213sd xmm0, xmm1, [ebp+ecx*4+128]
+  1034 00001A1E 00                 
+  1035 00001A1F C4E37178E110                vfnmaddps xmm4, xmm1, xmm1, xmm1
+  1036 00001A25 C4E37D6DD000                vfmsubpd ymm2, ymm0, ymm0, ymm0
+  1037 00001A2B C4E37979C440                vfnmaddpd xmm0, xmm0, xmm4, xmm4
+  1038 00001A31 C4E3C5690534120000-         vfmaddpd ymm0, ymm7, ymm7, yword [0x1234]
+  1038 00001A3A 70                 
+  1039 00001A3B C4E3596EC710                vfmsubss xmm0, xmm4, xmm7, xmm1
+  1040 00001A41 C4E3C17A7CAF0510            vfnmaddss xmm7, xmm7, xmm1, [edi+ebp*4+5]
+  1041 00001A49 C4E3716FA000100000-         vfmsubsd xmm4, xmm1, [eax+0x1000], xmm4
+  1041 00001A52 40                 
+  1042 00001A53 C4E3717FCC10                vfnmsubsd xmm1, xmm1, xmm4, xmm1
+  1043 00001A59 C4E27AB104E8                vbcstnebf16ps xmm0, word [eax+ebp*8]
+  1044 00001A5F C4E27EB17C2480              vbcstnebf162ps ymm7, [esp-128]
+  1045 00001A66 C4E279B13D-                 vbcstnesh2ps xmm7, [later32]
+  1045 00001A6B [2C1B0000]         
+  1046 00001A6F C4E27DB16C1F05              vbcstnesh2ps ymm5, word [edi+ebx+5]
+  1047 00001A76 C4E27AB00D34120000          vcvtneebf162ps xmm1, [0x1234]
+  1048 00001A7F C4E27EB0BB00100000          vcvtneebf162ps ymm7, yword [ebx+0x1000]
+  1049 00001A88 C4E279B038                  vcvtneeph2ps xmm7, [eax]
+  1050 00001A8D C4E27DB0449980              vcvtneeph2ps ymm0, [ecx+ebx*4-128]
+  1051 00001A94 C4E27BB0BCAC001000-         vcvtneobf162ps xmm7, [esp+ebp*4+0x1000]
+  1051 00001A9D 00                 
+  1052 00001A9E C4E27FB08424001000-         vcvtneobf162ps ymm0, [esp+0x1000]
+  1052 00001AA7 00                 
+  1053 00001AA8 C4E278B0845F800000-         vcvtneoph2ps xmm0, [edi+ebx*2+128]
+  1053 00001AB1 00                 
+  1054 00001AB2 C4E27CB0BC24001000-         vcvtneoph2ps ymm7, yword [esp+0x1000]
+  1054 00001ABB 00                 
+  1055 00001ABC C4E27FCCC4                  vsha512msg1 ymm0, xmm4
+  1056 00001AC1 C4E27FCDC2                  vsha512msg2 ymm0, ymm2
+  1057 00001AC6 C4E247CBD1                  vsha512rnds2 ymm2, ymm7, xmm1
+  1058 00001ACB C4E278DAC7                  vsm3msg1 xmm0, xmm0, xmm7
+  1059 00001AD0 C4E259DACC                  vsm3msg2 xmm1, xmm4, xmm4
+  1060 00001AD5 C4E341DEFFFF                vsm3rnds2 xmm7, xmm7, xmm7, 255
+  1061 00001ADB C4E27ADA0C48                vsm4key4 xmm1, xmm0, oword [eax+ecx*2]
+  1062 00001AE1 C4E27EDAAC4C001000-         vsm4key4 ymm5, ymm0, [esp+ecx*2+0x1000]
+  1062 00001AEA 00                 
+  1063 00001AEB C4E273DA7F04                vsm4rnds4 xmm7, xmm1, [edi+4]
+  1064 00001AF1 C4E26FDA3CC4                vsm4rnds4 ymm7, ymm2, [esp+eax*8]
+  1065 00001AF7 C4E250F25F80                andn ebx, ebp, dword [edi-128]
+  1066 00001AFD C4E240F34C2405              blsr edi, [esp+5]
+  1067 00001B04 C4E258F5D8                  bzhi ebx, eax, esp
+  1068 00001B09 C4E271F71D34120000          shlx ebx, dword [0x1234], ecx
+  1069 00001B12 C4E27AF7DC                  sarx ebx, esp, eax
+  1070 00001B17 C4E27BF7ED                  shrx ebp, ebp, eax
+  1071 00001B1C C4E253F6CC                  mulx ecx, ebp, esp
+  1072 00001B21 C4E272F5C8                  pext ecx, ecx, eax
+  1073 00001B26 C4E37BF0C800                rorx ecx, eax, 0
+  1074                                  later32:
+  1075 00001B2C 90                          nop
+  1076                                  
+  1077                                  bits 16
+  1078                                  here16:
+  1079 00001B2D C5F877                      vzeroupper
+  1080 00001B30 C4E259DFF8                  vaesdeclast xmm7, xmm4, xmm0
+  1081 00001B35 C4E2D947FF                  vpsllvq xmm7, xmm4, xmm7
+  1082 00001B3A C5F951C1                    vsqrtpd xmm0, xmm1
+  1083 00001B3E 67C5FA168800100000          vmovshdup xmm1, [eax+0x1000]
+  1084 00001B47 C5FE5BC0                    vcvttps2dq ymm0, ymm0
+  1085 00001B4B C4E2791C6104                vpabsb xmm4, [bx+di+4]
+  1086 00001B51 C4E27D1CD5                  vpabsb ymm2, ymm5
+  1087 00001B56 C5F82E27                    vucomiss xmm4, [bx]
+  1088 00001B5A C5FC5A163412                vcvtps2pd ymm2, oword [0x1234]
+  1089 00001B60 C5FAE6C7                    vcvtdq2pd xmm0, xmm7
+  1090 00001B64 C5FBE604                    vcvtpd2dq xmm0, [si]
+  1091 00001B68 67C4E27D13A9001000-         vcvtph2ps ymm5, [ecx+0x1000]
+  1091 00001B71 00                 
+  1092 00001B72 67C4E3791D4B8080            vcvtps2ph [ebx-128], xmm1, 0x80
+  1093 00001B7A C5FB2CC9                    vcvttsd2si ecx, xmm1
+  1094 00001B7E C5C0C2F800                  vcmpps xmm7, xmm7, xmm0, 0
+  1095 00001B83 67C5C4C254450480            vcmpps ymm2, ymm7, [ebp+eax*2+4], 0x80
+  1096 00001B8B C5C0C2E715                  vcmpnlt_uqps xmm4, xmm7, xmm7
+  1097 00001B90 C5C2C22212                  vcmple_oqss xmm4, xmm7, [bp+si]
+  1098 00001B95 C5F3C2E1FF                  vcmpsd xmm4, xmm1, xmm1, 255
+  1099 00001B9A C4E37D0E3E[B71C]80          vpblendw ymm7, ymm0, [later16], 0x80
+  1100 00001BA2 C4E34141FC7F                vdppd xmm7, xmm7, xmm4, 0x7f
+  1101 00001BA8 C4E35544C200                vpclmullqlqdq ymm0, ymm5, ymm2
+  1102 00001BAE C4E37960E7FF                vpcmpestrm xmm4, xmm7, 255
+  1103 00001BB4 C5FA703E381201              vpshufhw xmm7, oword [0x1234+4], 1
+  1104 00001BBB C5FE70D505                  vpshufhw ymm2, ymm5, 5
+  1105 00001BC0 C4E2710C6480                vpermilps xmm4, xmm1, [si-128]
+  1106 00001BC6 C4E27D0DD2                  vpermilpd ymm2, ymm0, ymm2
+  1107 00001BCB C4E35546EAFF                vperm2i128 ymm5, ymm5, ymm2, -1
+  1108 00001BD1 C4E37D19D7FF                vextractf128 xmm7, ymm2, 255
+  1109 00001BD7 C4E27D78063412              vpbroadcastb ymm0, byte [0x1234]
+  1110 00001BDE C4E27D22063412              vpmovsxbq ymm0, dword [0x1234]
+  1111 00001BE5 67C5F9D30F                  vpsrlq xmm1, xmm0, [edi]
+  1112 00001BEA C5F8110A                    vmovups [bp+si], xmm1
+  1113 00001BEE C5FA6F0F                    vmovdqu xmm1, [bx]
+  1114 00001BF2 67C5FFF07C4004              vlddqu ymm7, [eax+eax*2+4]
+  1115 00001BF9 C5FFF016B411                vldqqu ymm2, [0x1234-128]
+  1116 00001BFF C5FDE716B411                vmovntdq yword [0x1234-128], ymm2
+  1117 00001C05 67C5FDE71424                vmovntqq yword [esp], ymm2
+  1118 00001C0B C5FB1239                    vmovddup xmm7, [bx+di]
+  1119 00001C0F C5C310E0                    vmovsd xmm4, xmm7, xmm0
+  1120 00001C13 C5C0120A                    vmovlps xmm1, xmm7, [bp+si]
+  1121 00001C17 C5F913BA0010                vmovlpd [bp+si+0x1000], xmm7
+  1122 00001C1D C5FC50DF                    vmovmskps ebx, ymm7
+  1123 00001C21 C5F950E9                    vmovmskpd ebp, xmm1
+  1124 00001C25 C5FD50E8                    vmovmskpd ebp, ymm0
+  1125 00001C29 C4E27D8E16B411              vpmaskmovd [0x1234-128], ymm0, ymm2
+  1126 00001C30 C4E2558C17                  vpmaskmovd ymm2, ymm5, [bx]
+  1127 00001C35 C5F9C5CCFF                  vpextrw ecx, xmm4, 255
+  1128 00001C3A C4E37916FC05                vpextrd esp, xmm7, 5
+  1129 00001C40 C4E34122C880                vpinsrd xmm1, xmm7, eax, 0x80
+  1130 00001C46 67C4E26D926C8505            vgatherdps ymm5, [ebp+ymm0*4+5], ymm2
+  1131 00001C4E 67C4E2C5937C6880            vgatherqpd ymm7, [ymm5*2+eax-128], ymm7
+  1132 00001C56 C4E26DAAED                  vfmsub213ps ymm5, ymm2, ymm5
+  1133 00001C5B C4E2D9AC263912              vfnmadd213pd xmm4, xmm4, oword [0x1234+5]
+  1134 00001C62 C4E2C5B62E3812              vfmaddsub231pd ymm5, ymm7, yword [0x1234+4]
+  1135 00001C69 C4E2F9ABE1                  vfmsub123sd xmm4, xmm0, xmm1
+  1136 00001C6E C4E3595ECF40                vfmsubaddps xmm1, xmm4, xmm7, xmm4
+  1137 00001C74 C4E36D6C0770                vfmsubps ymm0, ymm2, [bx], ymm7
+  1138 00001C7A C4E3597CC410                vfnmsubps xmm0, xmm4, xmm4, xmm1
+  1139 00001C80 67C4E3F96B410540            vfmaddsd xmm0, xmm0, xmm4, [ecx+5]
+  1140 00001C88 C4E27EB116B411              vbcstnebf162ps ymm2, [0x1234-128]
+  1141 00001C8F 67C4E27BB04080              vcvtneobf162ps xmm0, oword [eax-128]
+  1142 00001C96 C4E240DAF9                  vsm3msg1 xmm7, xmm7, xmm1
+  1143 00001C9B C4E27EDA5405                vsm4key4 ymm2, ymm0, [si+5]
+  1144 00001CA1 C4E278F2C3                  andn eax, eax, ebx
+  1145 00001CA6 C4E260F7C1                  bextr eax, ecx, ebx
+  1146 00001CAB C4E252F7F8                  sarx edi, eax, ebp
+  1147 00001CB0 67C4E25BF76380              shrx esp, dword [ebx-128], esp
+  1148                                  later16:
+  1149 00001CB7 90                          nop
+  1150                                  
+  1151                                  ; Instructions with no operands, which would be labels, and no bytes, if their names weren't known
+  1152                                  bits 64
+  1153 00001CB8 F30F1EFB                    endbr32
+  1154 00001CBC F30F1EFA                    endbr64
+  1155 00001CC0 0F01C0                      enclv
+  1156 00001CC3 0F01C1                      vmcall
+  1157 00001CC6 0F01C2                      vmlaunch
+  1158 00001CC9 0F01C3                      vmresume
+  1159 00001CCC 0F01C4                      vmxoff
+  1160 00001CCF 0F01C5                      pconfig
+  1161 00001CD2 0F01C6                      wrmsrns
+  1162 00001CD5 0F01C7                      pbndkb
+  1163 00001CD8 0F01C8                      monitor
+  1164 00001CDB 0F01C9                      mwait
+  1165 00001CDE 0F01CA                      clac
+  1166 00001CE1 0F01CB                      stac
+  1167 00001CE4 0F01CF                      encls
+  1168 00001CE7 0F01D4                      vmfunc
+  1169 00001CEA 0F01D5                      xend
+  1170 00001CED 0F01D6                      xtest
+  1171 00001CF0 0F01D7                      enclu
+  1172 00001CF3 0F01D8                      vmrun
+  1173 00001CF6 0F01D9                      vmmcall
+  1174 00001CF9 0F01DA                      vmload
+  1175 00001CFC 0F01DB                      vmsave
+  1176 00001CFF 0F01DC                      stgi
+  1177 00001D02 0F01DD                      clgi
+  1178 00001D05 0F01DF                      invlpga
+  1179 00001D08 0F01E8                      serialize
+  1180 00001D0B 0F01FA                      monitorx
+  1181 00001D0E 0F01FB                      mwaitx
+  1182 00001D11 0F01FC                      clzero
+  1183 00001D14 F20F01C1                    vmgexit
+  1184 00001D18 F20F01E8                    xsusldtrk
+  1185 00001D1C F20F01E9                    xresldtrk
+  1186 00001D20 F20F01FF                    pvalidate
+  1187 00001D24 F30F01E8                    setssbsy
+  1188 00001D28 F30F01EA                    saveprevssp
+  1189 00001D2C F30F01FE                    rmpadjust
+  1190 00001D30 670F01C8                    monitord
+  1191 00001D34 F30F09                      wbnoinvd
+  1192 00001D37 660FAEF8                    pcommit
+  1193 00001D3B 0F0B                        ud2a
+  1194 00001D3D 0F0E                        femms
+  1195 00001D3F 0F37                        getsec
+  1196 00001D41 0FAA                        rsm
+  1197 00001D43 0FB9                        ud1
+  1198 00001D45 0FB9                        ud2b
+  1199 00001D47 0FFF                        ud0
+  1200 00001D49 F1                          int1
+  1201 00001D4A F1                          int01
+  1202 00001D4B F1                          icebp
+  1203 00001D4C 66C9                        leavew
+  1204 00001D4E 66C3                        retw
+  1205 00001D50 66C3                        retnw
+  1206 00001D52 66CB                        retfw
+  1207 00001D54 CB                          retfd
+  1208 00001D55 0FA7C0                      xstore
+  1209 00001D58 F30FA7C8                    xcryptecb
+  1210 00001D5C F30FA7D0                    xcryptcbc
+  1211 00001D60 F30FA7D8                    xcryptctr
+  1212 00001D64 F30FA7E0                    xcryptcfb
+  1213 00001D68 F30FA7E8                    xcryptofb
+  1214 00001D6C F30FA6C0                    montmul
+  1215 00001D70 F30FA6C8                    xsha1
+  1216 00001D74 F30FA6D0                    xsha256
+  1217 00001D78 0F01D0                      xgetbv
+  1218 00001D7B F30F01CA                    eretu
+  1219 00001D7F F30F01EC                    uiret
+  1220 00001D83 F30F01ED                    testui
+  1221 00001D87 F30F01EE                    clui
+  1222 00001D8B F30F01EF                    stui
+  1223 00001D8F F20F01C6                    rdmsrlist
+  1224 00001D93 F20F01CA                    erets
+  1225 00001D97 0F01DE                      skinit
+  1226 00001D9A 0F01EE                      rdpkru
+  1227 00001D9D 0F01C8                      monitorq
+  1228 00001DA0 D6                          udb
+  1229 00001DA1 C9                          leaveq
+  1230 00001DA2 C3                          retq
+  1231 00001DA3 C3                          retnq
+  1232 00001DA4 48CB                        retfq
+  1233                                  bits 32
+  1234 00001DA6 C3                          retnd
+  1235 00001DA7 C3                          retd
+  1236 00001DA8 C9                          leaved
+  1237 00001DA9 D6                          salc
+  1238 00001DAA F30F1EFB                    endbr32
+  1239 00001DAE F30F1EFA                    endbr64
+  1240 00001DB2 0F01C0                      enclv
+  1241 00001DB5 0F01C1                      vmcall
+  1242 00001DB8 0F01C2                      vmlaunch
+  1243 00001DBB 0F01C3                      vmresume
+  1244 00001DBE 0F01C4                      vmxoff
+  1245 00001DC1 0F01C5                      pconfig
+  1246 00001DC4 0F01C6                      wrmsrns
+  1247 00001DC7 0F01C7                      pbndkb
+  1248 00001DCA 0F01C8                      monitor
+  1249 00001DCD 0F01C9                      mwait
+  1250 00001DD0 0F01CA                      clac
+  1251 00001DD3 0F01CB                      stac
+  1252 00001DD6 0F01CF                      encls
+  1253 00001DD9 0F01D4                      vmfunc
+  1254 00001DDC 0F01D5                      xend
+  1255 00001DDF 0F01D6                      xtest
+  1256 00001DE2 0F01D7                      enclu
+  1257 00001DE5 0F01D8                      vmrun
+  1258 00001DE8 0F01D9                      vmmcall
+  1259 00001DEB 0F01DA                      vmload
+  1260 00001DEE 0F01DB                      vmsave
+  1261 00001DF1 0F01DC                      stgi
+  1262 00001DF4 0F01DD                      clgi
+  1263 00001DF7 0F01DF                      invlpga
+  1264 00001DFA 0F01E8                      serialize
+  1265 00001DFD 0F01FA                      monitorx
+  1266 00001E00 0F01FB                      mwaitx
+  1267 00001E03 0F01FC                      clzero
+  1268 00001E06 F20F01C1                    vmgexit
+  1269 00001E0A F20F01E8                    xsusldtrk
+  1270 00001E0E F20F01E9                    xresldtrk
+  1271 00001E12 F20F01FF                    pvalidate
+  1272 00001E16 F30F01E8                    setssbsy
+  1273 00001E1A F30F01EA                    saveprevssp
+  1274 00001E1E F30F01FE                    rmpadjust
+  1275 00001E22 0F01C8                      monitord
+  1276 00001E25 F30F09                      wbnoinvd
+  1277 00001E28 660FAEF8                    pcommit
+  1278 00001E2C 0F0B                        ud2a
+  1279 00001E2E 0F0E                        femms
+  1280 00001E30 0F37                        getsec
+  1281 00001E32 0FAA                        rsm
+  1282 00001E34 0FB9                        ud1
+  1283 00001E36 0FB9                        ud2b
+  1284 00001E38 0FFF                        ud0
+  1285 00001E3A F1                          int1
+  1286 00001E3B F1                          int01
+  1287 00001E3C F1                          icebp
+  1288 00001E3D 66C9                        leavew
+  1289 00001E3F 66C3                        retw
+  1290 00001E41 66C3                        retnw
+  1291 00001E43 66CB                        retfw
+  1292 00001E45 CB                          retfd
+  1293 00001E46 0FA7C0                      xstore
+  1294 00001E49 F30FA7C8                    xcryptecb
+  1295 00001E4D F30FA7D0                    xcryptcbc
+  1296 00001E51 F30FA7D8                    xcryptctr
+  1297 00001E55 F30FA7E0                    xcryptcfb
+  1298 00001E59 F30FA7E8                    xcryptofb
+  1299 00001E5D F30FA6C0                    montmul
+  1300 00001E61 F30FA6C8                    xsha1
+  1301 00001E65 F30FA6D0                    xsha256
+  1302 00001E69 0F01D0                      xgetbv
+  1303 00001E6C 670F01C8                    monitorw
+  1304                                  bits 16
+  1305 00001E70 66C3                        retnd
+  1306 00001E72 66C3                        retd
+  1307 00001E74 66C9                        leaved
+  1308 00001E76 D6                          salc
+  1309 00001E77 F30F1EFB                    endbr32
+  1310 00001E7B F30F1EFA                    endbr64
+  1311 00001E7F 0F01C0                      enclv
+  1312 00001E82 0F01C1                      vmcall
+  1313 00001E85 0F01C2                      vmlaunch
+  1314 00001E88 0F01C3                      vmresume
+  1315 00001E8B 0F01C4                      vmxoff
+  1316 00001E8E 0F01C5                      pconfig
+  1317 00001E91 0F01C6                      wrmsrns
+  1318 00001E94 0F01C7                      pbndkb
+  1319 00001E97 0F01C8                      monitor
+  1320 00001E9A 0F01C9                      mwait
+  1321 00001E9D 0F01CA                      clac
+  1322 00001EA0 0F01CB                      stac
+  1323 00001EA3 0F01CF                      encls
+  1324 00001EA6 0F01D4                      vmfunc
+  1325 00001EA9 0F01D5                      xend
+  1326 00001EAC 0F01D6                      xtest
+  1327 00001EAF 0F01D7                      enclu
+  1328 00001EB2 0F01D8                      vmrun
+  1329 00001EB5 0F01D9                      vmmcall
+  1330 00001EB8 0F01DA                      vmload
+  1331 00001EBB 0F01DB                      vmsave
+  1332 00001EBE 0F01DC                      stgi
+  1333 00001EC1 0F01DD                      clgi
+  1334 00001EC4 0F01DF                      invlpga
+  1335 00001EC7 0F01E8                      serialize
+  1336 00001ECA 0F01FA                      monitorx
+  1337 00001ECD 0F01FB                      mwaitx
+  1338 00001ED0 0F01FC                      clzero
+  1339 00001ED3 F20F01C1                    vmgexit
+  1340 00001ED7 F20F01E8                    xsusldtrk
+  1341 00001EDB F20F01E9                    xresldtrk
+  1342 00001EDF F20F01FF                    pvalidate
+  1343 00001EE3 F30F01E8                    setssbsy
+  1344 00001EE7 F30F01EA                    saveprevssp
+  1345 00001EEB F30F01FE                    rmpadjust
+  1346 00001EEF 670F01C8                    monitord
+  1347 00001EF3 F30F09                      wbnoinvd
+  1348 00001EF6 660FAEF8                    pcommit
+  1349 00001EFA 0F0B                        ud2a
+  1350 00001EFC 0F0E                        femms
+  1351 00001EFE 0F37                        getsec
+  1352 00001F00 0FAA                        rsm
+  1353 00001F02 0FB9                        ud1
+  1354 00001F04 0FB9                        ud2b
+  1355 00001F06 0FFF                        ud0
+  1356 00001F08 F1                          int1
+  1357 00001F09 F1                          int01
+  1358 00001F0A F1                          icebp
+  1359 00001F0B C9                          leavew
+  1360 00001F0C C3                          retw
+  1361 00001F0D C3                          retnw
+  1362 00001F0E CB                          retfw
+  1363 00001F0F 66CB                        retfd
+  1364 00001F11 0FA7C0                      xstore
+  1365 00001F14 F30FA7C8                    xcryptecb
+  1366 00001F18 F30FA7D0                    xcryptcbc
+  1367 00001F1C F30FA7D8                    xcryptctr
+  1368 00001F20 F30FA7E0                    xcryptcfb
+  1369 00001F24 F30FA7E8                    xcryptofb
+  1370 00001F28 F30FA6C0                    montmul
+  1371 00001F2C F30FA6C8                    xsha1
+  1372 00001F30 F30FA6D0                    xsha256
+  1373 00001F34 0F01D0                      xgetbv
+  1374 00001F37 0F01C8                      monitorw

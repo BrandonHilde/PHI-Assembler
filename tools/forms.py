@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Every instruction in the table with many operands, in 16, 32 and 64-bit code, against NASM.
 
-    tools/forms.py [--mode 64] [--names add,mov] [--show 40] [--three]
+    tools/forms.py [--mode 64] [--names add,mov] [--show 40] [--three | --rows [--each 12]]
 
 Lines NASM takes have to have the same bytes from phiasm; lines NASM refuses phiasm should refuse too.
 Each line starts on a multiple of 16 bytes, so one that differs doesn't move the others.
 --three adds a third operand (for the instructions whose rows have one).
+--rows goes by the table instead: operands each row takes, for each of its names, --each times with
+others, and as many with one operand that's something else. It's the check for AVX, with 700 names.
 """
 import argparse, collections, concurrent.futures as cf, hashlib, os, pickle, random, re, subprocess, sys, tempfile, threading
 
@@ -35,10 +37,85 @@ FEW = {
 }
 
 
+REGISTERS = {
+    'r8': 'al cl dl bl ah bh sil r8b r13b', 'r16': 'ax cx bx sp si r8w r12w', 'r32': 'eax ecx ebx esp ebp edi r8d r13d', 'r64': 'rax rcx rbx rsp rbp rdi r8 r12 r15',
+    'xmm': 'xmm0 xmm1 xmm4 xmm7 xmm8 xmm13 xmm15', 'ymm': 'ymm0 ymm2 ymm5 ymm7 ymm9 ymm12 ymm15',
+}
+SIZES = {8: 'byte', 16: 'word', 32: 'dword', 64: 'qword', 80: 'tword', 128: 'oword', 256: 'yword'}
+
+
+def address(chance, mode, index=None):
+    """Something in brackets."""
+    big, small = (REGISTERS['r64'], REGISTERS['r32']) if mode == 64 else (REGISTERS['r32'], REGISTERS['r32'])
+    regs = [r for r in chance.choice([big, big, big, small]).split() if mode == 64 or r[1] not in '0123456789']
+    parts = []
+    if index:
+        if chance.random() < 0.8:
+            parts.append(chance.choice(regs))
+        parts.append(chance.choice([r for r in REGISTERS[index].split() if mode == 64 or int(r[3:]) < 8]) + chance.choice(['', '*2', '*4', '*8']))
+        chance.shuffle(parts)
+    elif mode == 16 and chance.random() < 0.6:
+        parts.append(chance.choice(['bx', 'bp', 'si', 'bx+di', 'bp+si', '0x1234']))
+    elif chance.random() < 0.15:
+        return chance.choice(['[here]', '[later]', '[rel later]', '[rel here+4]'] if mode == 64 else ['[here]', '[later]', '[0x1234]'])
+    else:
+        parts.append(chance.choice(regs))
+        if chance.random() < 0.4:
+            parts.append(chance.choice([r for r in regs if r not in ('rsp', 'esp')]) + chance.choice(['', '*2', '*4', '*8']))
+    return '[' + '+'.join(parts) + chance.choice(['', '', '+5', '-128', '+128', '+0x1000', '+later' if mode == 64 else '+4']) + ']'
+
+
+def operand(chance, mode, kind):
+    """One that a row's operand takes."""
+    kind = kind.rstrip('?')
+    kind = {'rv': 'r32', 'rmv': 'rm32', 'mv': 'm32', 'av': 'eax', 'ibsv': 'imm'}.get(kind, kind)
+    if m := re.fullmatch(r'([xy])(32|64)', kind):
+        return chance.choice(['', '', SIZES[int(m[2])] + ' ']) + address(chance, mode, m[1] + 'mm')
+    if m := re.fullmatch(r'(r32m|xm|ym|rm|m)(\d+)', kind):
+        first, size = {'r32m': 'r32', 'xm': 'xmm', 'ym': 'ymm', 'rm': 'r' + m[2], 'm': None}[m[1]], int(m[2])
+        if first and chance.random() < 0.5:
+            return operand(chance, mode, first)
+        return chance.choice(['', '', SIZES[size] + ' ']) + address(chance, mode)
+    if kind in REGISTERS:
+        return chance.choice([r for r in REGISTERS[kind].split() if mode == 64 or not re.search(r'r\d|sil|mm(8|9|1\d)', r)] or ['rax'])
+    if kind in ('imm', 'ibs16', 'ibs32', 'ibs64', 'ids', 'idu', 'immw', 'immd', 'ibs16w', 'ibs32d'):
+        return chance.choice(['0', '1', '5', '0x7f', '0x80', '255', '-1'])
+    return {'one': '1', 'm': address(chance, mode), 'mu': address(chance, mode), 'offs': '[here]', 'rel': 'here', 'sti': 'st3', 'stito': 'to st3', 'sreg': 'ds',
+            'cr': 'cr3', 'dr': 'dr7', 'far': '5:here', 'mfar': 'far [here]'}.get(kind, kind)
+
+
+def by_row(mode, only, each):
+    """Lines for every row and each of its names."""
+    chance, lines = random.Random(mode), []
+    kinds = ['r8', 'r16', 'r32', 'r64', 'xmm', 'ymm', 'imm', 'm8', 'm16', 'm32', 'm64', 'm128', 'm256', 'x32', 'y64']
+    for row in re.findall(r"^\t\t'(.*)'", open(os.path.join(HERE, 'src/asm/table.phi')).read(), re.M):
+        if row.count(':') != 2:
+            continue
+        who, takes, _ = [p.strip() for p in row.split(':')]
+        takes = takes.split()
+        ways = [[k.replace('mvec', a).replace('vecm', b).replace('vec', c) for k in takes] for a, b, c in (('m128', 'xm128', 'xmm'), ('m256', 'ym256', 'ymm'))] if 'vec' in takes or 'vec?' in takes else [takes]
+        for name in who.split():
+            name = name.split('*')[0]
+            if only and name not in only:
+                continue
+            for way in ways:
+                if not way:
+                    lines.append(name)
+                    continue
+                for i in range(each * 2):
+                    now = [k for k in way if not (k.endswith('?') and chance.random() < 0.3)]
+                    if i >= each:
+                        now[chance.randrange(len(now))] = chance.choice(kinds)
+                    lines.append(name + ' ' + ', '.join(operand(chance, mode, k) for k in now))
+    return list(dict.fromkeys(lines))
+
+
 def names():
     """Each instruction's numbers of operands, and one instruction of each group with the same rows."""
     rows, takes = collections.OrderedDict(), collections.defaultdict(set)
     for i, row in enumerate(re.findall(r"^\t\t'(.*)'", open(os.path.join(HERE, 'src/asm/table.phi')).read(), re.M)):
+        if row.count(':') != 2:                            # (the words that are in no row)
+            continue
         who, operands, _ = row.split(':')
         for n in who.split():
             n = n.split('*')[0]
@@ -110,6 +187,8 @@ def main():
     a.add_argument('--show', type=int, default=40)
     a.add_argument('--out', help='every difference, a line each, in this file')
     a.add_argument('--three', action='store_true')
+    a.add_argument('--rows', action='store_true')
+    a.add_argument('--each', type=int, default=6)
     a.add_argument('--lines', type=int, default=1200, help='lines in a file')
     a.add_argument('--jobs', type=int, default=6, help='files at a time')
     o = a.parse_args()
@@ -120,8 +199,8 @@ def main():
     chance = random.Random(1)
     jobs = []
     for mode in [o.mode] if o.mode else [16, 32, 64]:
-        lines = []
-        for n in takes:
+        lines = by_row(mode, set(o.names.split(',')) if o.names else None, o.each) if o.rows else []
+        for n in [] if o.rows else takes:
             some, few = [x for x in OPERANDS[mode] if 'far' not in x or n in ('call', 'jmp')], FEW[mode]
             if o.three:
                 if 3 in takes[n] and n in first:

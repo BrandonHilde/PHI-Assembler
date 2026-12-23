@@ -153,6 +153,9 @@ phi.Phiasm:Program
 			call Complain;
 			exit 1;
 		;;
+		if AsmReport.warnings > 0
+			call Complain;
+		;;
 		if output is ''
 			output is 'a.bin';
 		;;
