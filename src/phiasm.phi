@@ -63,6 +63,8 @@ phi.Phiasm:Program
 	[end]
 
 	[Main]
+		# (a 32-bit program's heap stops at 128 MB unless it says otherwise, and a large program takes more)
+		if sizeof ptr<u8> is 4 call Heap.Limit: 4000000000;
 		given is (OS.Arguments);
 		str word: '';
 		call Argument: word;
