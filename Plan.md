@@ -168,6 +168,16 @@ The model had jumps only. What `phiasm` had to do besides, found by comparing NA
   programs of 1 to 3 MB, and after 1,000 for two of weblib's test programs, which take 1,408 and 1,519. NASM counts
   only the passes that get no nearer, and so does `phiasm`.
 
+**Most of a pass is gone past.** PHI's own compiler, written in PHI, has 233,360 jumps for 64-bit Linux and takes 5,796
+passes, and all but the second change some fifty of them. That's how NASM's rule goes in a big program: what has moved so
+far in a pass keeps every jump after it long, so each pass settles only the next few. Deciding each one again came to 10 of
+the 14.6 seconds it took. So the pieces are in stretches of up to 64, and each keeps how far it could be moved before one of
+its jumps changed. A pass looks inside one only when it has moved further than that, or something its jumps go over has
+another size. And an instruction that waits for a name (`[rdx + LATER]`) is as long in every pass after the first, unless
+the name is an `equ` that depends on labels: a label's own number never matters to its length. The passes are the same ones,
+with the same changes in each, and the program takes 2.1 s. `tools/jumps.py` compares: over 9,000 small programs and 400 of
+8,000 to 40,000 lines gave what they did before, and every one that NASM can do is NASM's.
+
 ### Where NASM is not followed
 
 `phiasm` refuses what NASM warns about and then loses or cuts short: code or data in `.bss`, `[byte ebx + 500]`,

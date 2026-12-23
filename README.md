@@ -44,6 +44,7 @@ tools/test.py           # its own tests, against what NASM 3.02 made of them
 tools/broken.py         # text broken at random: it may not crash, hang, or differ from NASM where both take it
 tools/forms.py          # every instruction with many operands, against NASM
 tools/check.py FILE...  # any .asm files, against NASM
+tools/jumps.py 0 500    # programs made at random of jumps that are only just short, or only just not, against NASM
 ```
 
 Licensed under the [Apache License 2.0](LICENSE), as PHI is.
