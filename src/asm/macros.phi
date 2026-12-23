@@ -54,7 +54,6 @@ phi.AsmMacros:Library
 	bln letters[256];        # what macros' names start with
 
 	new AsmText made[];      # text made here, which has to stay where it is (labels are named in it)
-	int expansions: 0;
 
 	[Start]
 		inputs.len is 0;
@@ -63,7 +62,7 @@ phi.AsmMacros:Library
 		states.len is 0;
 		any is false;
 		made.len is 0;
-		expansions is 0;
+		AsmLex.expansions is 0;
 		while int i: 0; i < 256; i++;
 			letters:i is false;
 		;;
@@ -805,12 +804,13 @@ phi.AsmMacros:Library
 			return true;
 		;;
 		ptr<AsmMacro> macro: addr macros:takes_it;
+		int unique: AsmLex.expansions;
+		AsmLex.expansions++;
 		if macro.plain
 			call FromFile;
 			call Push: macro.text macro.first macro.stop 0;
 			return true;
 		;;
-		expansions++;
 		u8 made_text[];
 		int b: macro.first;
 		while b < macro.stop
@@ -824,7 +824,7 @@ phi.AsmMacros:Library
 			b++;
 			if d is '%'                              # %%name: a label of this one call's
 				str own: '';
-				own is '..@' expansions '.';
+				own is '..@' unique '.';
 				int letters_in: own.len;
 				while int o: 0; o < letters_in; o++;
 					made_text++ own:o as u8;

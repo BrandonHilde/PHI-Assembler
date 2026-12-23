@@ -6,6 +6,8 @@ use asm.report;
 
 phi.AsmLex:Library
 {
+	bln in_brackets: false;          # reading [bits 32] or the like: the ] ends it
+	int expansions: 0;               # how many macros have been called, for the names of their own labels
 	const int END: 0;
 	const int NAME: 1;
 	const int NUMBER: 2;
@@ -82,7 +84,7 @@ phi.AsmLex:Library
 			call Number: i;
 			return;
 		;;
-		if c is '\n' or c is 0 or c is ';'
+		if c is '\n' or c is 0 or c is ';' or (c is ']' and in_brackets)
 			tok is END;
 			p is i;
 			return;

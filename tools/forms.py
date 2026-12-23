@@ -7,9 +7,10 @@ Lines NASM takes have to have the same bytes from phiasm; lines NASM refuses phi
 Each line starts on a multiple of 16 bytes, so one that differs doesn't move the others.
 --three adds a third operand (for the instructions whose rows have one).
 """
-import argparse, collections, concurrent.futures as cf, os, random, re, subprocess, sys, tempfile
+import argparse, collections, concurrent.futures as cf, hashlib, os, pickle, random, re, subprocess, sys, tempfile, threading
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KEPT = os.path.join(HERE, 'build/nasm')
 PHIASM = os.environ.get('PHIASM', os.path.join(HERE, 'build/macos/phiasm'))
 
 OPERANDS = {
@@ -59,16 +60,26 @@ def assemble(tool, mode, lines, folder, who):
         for i in keep:
             text += ['align 32, db 0xCC', lines[i]]
         text += ['align 32, db 0xCC', 'later: db 0', '']
-        open(source, 'w').write('\n'.join(text))
-        p = subprocess.run([*tool, '-f', 'bin', '-o', target, source], capture_output=True, text=True, errors='replace')
-        if p.returncode == 0:
-            data = open(target, 'rb').read()[64:]
+        text = '\n'.join(text)
+        kept = os.path.join(KEPT, hashlib.sha256(text.encode()).hexdigest()[:32] + '.forms') if who == 'nasm' else ''
+        if kept and os.path.exists(kept):                  # (NASM's answer doesn't change)
+            code, errors, data = pickle.load(open(kept, 'rb'))
+        else:
+            open(source, 'w').write(text)
+            p = subprocess.run([*tool, '-f', 'bin', '-o', target, source], capture_output=True, text=True, errors='replace')
+            code, errors, data = p.returncode, p.stderr, b'' if p.returncode else open(target, 'rb').read()
+            if kept and code in (0, 1):
+                part = f'{kept}.{os.getpid()}.{threading.get_ident()}'
+                pickle.dump((code, errors, data), open(part, 'wb'))
+                os.replace(part, kept)
+        if code == 0:
+            data = data[64:]
             for k, i in enumerate(keep):
                 out[i] = data[k * 32:k * 32 + 32]
             return out
-        bad = {(int(m) - 6) // 2 for m in re.findall(r':(\d+): (?:error|fatal)', p.stderr)}
+        bad = {(int(m) - 6) // 2 for m in re.findall(r':(\d+): (?:error|fatal)', errors)}
         if not bad:
-            print(who, 'stopped:', p.stderr[-500:])
+            print(who, 'stopped:', errors[-500:])
             return out
         keep = [i for k, i in enumerate(keep) if k not in bad]
     return out
@@ -99,7 +110,8 @@ def main():
     a.add_argument('--show', type=int, default=40)
     a.add_argument('--out', help='every difference, a line each, in this file')
     a.add_argument('--three', action='store_true')
-    a.add_argument('--at-once', type=int, default=1200, help='lines in a file')
+    a.add_argument('--lines', type=int, default=1200, help='lines in a file')
+    a.add_argument('--jobs', type=int, default=6, help='files at a time')
     o = a.parse_args()
     takes, first = names()
     if o.names:
@@ -120,10 +132,10 @@ def main():
                 # (the others of a group differ in one number: a sample of the pairs will do)
                 pairs = [(x, y) for x in some for y in some]
                 lines += [f'{n} {x}, {y}' for x, y in (pairs if n in first else chance.sample(pairs, 60))]
-        jobs += [(mode, lines[i:i + o.at_once]) for i in range(0, len(lines), o.at_once)]
+        jobs += [(mode, lines[i:i + o.lines]) for i in range(0, len(lines), o.lines)]
     out = open(o.out, 'w') if o.out else None
     seen, groups, wrong = 0, collections.OrderedDict(), collections.Counter()
-    with cf.ThreadPoolExecutor(6) as pool:
+    with cf.ThreadPoolExecutor(o.jobs) as pool:
         for rows in pool.map(one, jobs):
             for mode, line, theirs, mine in rows:
                 seen += theirs is not None

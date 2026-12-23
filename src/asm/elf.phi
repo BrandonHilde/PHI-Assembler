@@ -57,6 +57,16 @@ phi.AsmElf:Library
 		;;
 	[end]
 
+	# where each section's bytes are among the image's
+	[Place]
+		int spot: 0;
+		while int s: 1; s < AsmCode.sections.len; s++;
+			spot is (spot + 15) & -16;
+			AsmCode.sections:s.image is spot;
+			spot is spot + AsmCode.sections:s.total;
+		;;
+	[end]
+
 	[Write: ptr<u8> file: 0; bln sixty_four: false;]
 		wide is sixty_four;
 		relocations.len is 0;
@@ -65,13 +75,6 @@ phi.AsmElf:Library
 		strings.len is 0;
 		int count: AsmCode.sections.len - 1;
 
-		int spot: 0;
-		while int s: 1; s <= count; s++;
-			spot is (spot + 15) & -16;
-			AsmCode.sections:s.image is spot;
-			spot is spot + AsmCode.sections:s.total;
-		;;
-		call AsmCode.Compose;
 		call Symbols: file count;
 		while int f: 0; f < AsmCode.fixups.len; f++;
 			call Fill: addr AsmCode.fixups:f;

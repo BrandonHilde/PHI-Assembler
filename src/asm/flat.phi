@@ -43,7 +43,49 @@ phi.AsmFlat:Library
 		;;
 	[end]
 
-	[Write]
+	[At: int section: 0;]
+		while int i: 0; i < order.len; i++;
+			if order:i is section return i;
+		;;
+	[end: -1]
+
+	# follows=: the section, and all those after it, go straight behind the one it names, as in NASM
+	[Follow]
+		int taken[];                             # the ones something follows already
+		while int s: 1; s < AsmCode.sections.len; s++;
+			int target: AsmCode.sections:s.follows;
+			if target is 0
+				continue;
+			;;
+			if taken has target
+				call AsmReport.Error: 1 'two sections can\'t both follow the same one';
+				return;
+			;;
+			taken++ target;
+			int from: (At: s);
+			int to: (At: target) + 1;
+			if to <= 0 or from <= to
+				continue;
+			;;
+			int moved[];
+			moved.len is 0;
+			while int a: 0; a < to; a++;
+				moved++ order:a;
+			;;
+			while int b: from; b < order.len; b++;
+				moved++ order:b;
+			;;
+			while int c: to; c < from; c++;
+				moved++ order:c;
+			;;
+			order is moved;
+		;;
+	[end]
+
+	int size: 0;                     # the file's
+
+	# an address for every section, and its place in the file
+	[Place]
 		order.len is 0;
 		int text: (AsmCode.FindSection: '.text' 5);
 		if text is not 0
@@ -54,12 +96,13 @@ phi.AsmFlat:Library
 				order++ s;
 			;;
 		;;
+		call Follow;
 		while int e: 1; e < AsmCode.sections.len; e++;       # (addresses for them, and no bytes)
 			if AsmCode.sections:e.room
 				order++ e;
 			;;
 		;;
-		int size: 0;
+		size is 0;
 		i64 address: AsmCode.origin;
 		while int i: 0; i < order.len; i++;
 			ptr<AsmSection> n: addr AsmCode.sections:(order:i);
@@ -77,7 +120,10 @@ phi.AsmFlat:Library
 				size is n.image + n.total;
 			;;
 		;;
-		call AsmCode.Compose;
+	[end]
+
+	# the numbers filled in
+	[Write]
 		AsmValues.with_addresses is true;        # (after Compose: until then a label isn't a number)
 		while int f: 0; f < AsmCode.fixups.len; f++;
 			call Fill: addr AsmCode.fixups:f;

@@ -65,6 +65,7 @@ phi.AsmWords:Library
 	const int DEFAULT: 25;
 	const int ALIGN: 26;
 	const int EQU: 27;
+	const int USE: 28;               # use16 is 28, use32 29, use64 30
 	const int RESERVE: 40;           # resb is 41, resw 42, resd 44, resq 48
 
 	AsmWord words[];
@@ -136,6 +137,9 @@ phi.AsmWords:Library
 		call Add: 'default' DIRECTIVE DEFAULT;
 		call Add: 'align' DIRECTIVE ALIGN;
 		call Add: 'equ' DIRECTIVE EQU;
+		call Add: 'use16' DIRECTIVE USE;
+		call Add: 'use32' DIRECTIVE USE + 1;
+		call Add: 'use64' DIRECTIVE USE + 2;
 		call Add: 'resb' DIRECTIVE RESERVE + 1;
 		call Add: 'resw' DIRECTIVE RESERVE + 2;
 		call Add: 'resd' DIRECTIVE RESERVE + 4;

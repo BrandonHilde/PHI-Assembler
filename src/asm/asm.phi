@@ -23,6 +23,8 @@ use asm.x86;
 use asm.float;
 use asm.flat;
 use asm.elf;
+use asm.listing;
+use asm.map;
 
 struct.AsmGiven
 {
@@ -68,6 +70,8 @@ phi.Asm:Library
 			;;
 			call AsmLines.Start;
 			call AsmMacros.Start;
+			AsmLines.flat is (format is FLAT);
+			call AsmListing.Start;
 			while int i: 0; i < given.len; i++;
 				call AsmMacros.Given: given:i.name given:i.name.len given:i.value given:i.value.len;
 			;;
@@ -75,6 +79,12 @@ phi.Asm:Library
 			readings++;
 			call AsmMacros.Read: text length;
 			while (AsmMacros.Next)
+				if AsmListing.wanted
+					call AsmListing.Before: AsmMacros.inputs.len - 1;
+					call AsmLines.One;
+					call AsmListing.After;
+					continue;
+				;;
 				call AsmLines.One;
 			;;
 			if AsmValues.late_names.len is late or readings > 10 break;
@@ -85,6 +95,16 @@ phi.Asm:Library
 		call Undefined;
 		if AsmReport.errors > 0 return false;
 		call AsmCode.Settle;
+		if format is FLAT
+			call AsmFlat.Place;
+		;;
+		else
+			call AsmElf.Place;
+		;;
+		call AsmCode.Compose;
+		if AsmListing.wanted
+			call AsmListing.Write: text length;
+		;;
 		if format is FLAT
 			call AsmFlat.Write;
 		;;

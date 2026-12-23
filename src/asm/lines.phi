@@ -9,6 +9,7 @@ use asm.macros;
 
 phi.AsmLines:Library
 {
+	bln flat: true;                  # it's for a flat file, not an object
 	str map_name: '';                # [map symbols NAME]: a list of the labels is wanted
 
 	[Start]
@@ -647,6 +648,9 @@ phi.AsmLines:Library
 			int times: v.c as int;
 			call Statement: what;
 			int unit: AsmCode.code.len - start;
+			if AsmCode.pieces.len is pieces
+				AsmListing.unit is unit;
+			;;
 			if times is 0
 				AsmCode.code.len is start;
 				AsmCode.fixups.len is fixups;
@@ -685,6 +689,7 @@ phi.AsmLines:Library
 		AsmCode.pieces:piece.extra is value;
 		AsmCode.pieces:piece.unit is from;
 		AsmCode.pieces:piece.unit_len is length;
+		AsmListing.unit is length;
 	[end]
 
 	# ---------------------------------------------------------------- directives
@@ -716,6 +721,10 @@ phi.AsmLines:Library
 			call Finished;
 			return;
 		;;
+		AsmLex.expansions++;                 # (NASM's are macros, so they take the numbers its %%names have)
+		if which is AsmWords.ALIGN
+			AsmLex.expansions++;
+		;;
 		when which
 			is AsmWords.BITS
 				i64 bits: (Settled);
@@ -725,7 +734,20 @@ phi.AsmLines:Library
 				;;
 				AsmX86.mode is bits as int;
 			;;
+			is AsmWords.USE
+				AsmX86.mode is 16;
+			;;
+			is AsmWords.USE + 1
+				AsmX86.mode is 32;
+			;;
+			is AsmWords.USE + 2
+				AsmX86.mode is 64;
+			;;
 			is AsmWords.ORG
+				if not flat
+					call Problem: 'org is for flat files (-f bin): a linker says where an object goes';
+					return;
+				;;
 				AsmCode.origin is (Settled);
 			;;
 			is AsmWords.DEFAULT
@@ -806,6 +828,7 @@ phi.AsmLines:Library
 			AsmCode.sections:(AsmCode.section).align is multiple as int;
 		;;
 		call AsmCode.Align: multiple as int fill;
+		AsmListing.unit is 1;
 	[end]
 
 	# section NAME, with align=, follows= and the ELF ones after it
@@ -891,8 +914,16 @@ phi.AsmLines:Library
 		;;
 		if AsmLex.tok is AsmLex.NAME
 			int what: (AsmWords.Of);
-			if (what >> 16) is AsmWords.DIRECTIVE
-				call Problem: ('write ' word ' without the brackets');
+			int number: what & 0xFFFF;
+			if (what >> 16) is AsmWords.DIRECTIVE and number >= AsmWords.BITS and number <= AsmWords.DEFAULT
+				int calls: AsmLex.expansions;
+				AsmLex.in_brackets is true;
+				call Directive: number;
+				AsmLex.in_brackets is false;
+				AsmLex.expansions is calls;              # (without a macro, unlike the plain form)
+				if AsmLex.tok is AsmLex.END and AsmLex.t:(AsmLex.p) is not ']'
+					call Problem: 'the ] is missing';
+				;;
 				return;
 			;;
 		;;

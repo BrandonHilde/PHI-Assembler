@@ -12,6 +12,7 @@ phi.Phiasm:Program
 	str input: '';
 	str output: '';
 	str format: 'bin';
+	str listing: '';
 
 	call Main;
 
@@ -30,7 +31,7 @@ phi.Phiasm:Program
 
 	[Usage]
 		debug 'phiasm ' Asm.VERSION ', PHI\'s x86 assembler\n\n'
-			'  phiasm [-f bin|elf32|elf64] [-o OUTPUT] [-d NAME=VALUE] INPUT\n';
+			'  phiasm [-f bin|elf32|elf64] [-o OUTPUT] [-l LISTING] [-d NAME=VALUE] INPUT\n';
 	[end]
 
 	# text from its second letter, or its third, on
@@ -39,6 +40,13 @@ phi.Phiasm:Program
 		int length: text.len;
 		while int i: start; i < length; i++;
 			target++ text:i;
+		;;
+	[end]
+
+	[Extra: str path; ptr<u8> bytes: 0; int length: 0;]
+		if (OS.WriteFile: path bytes length) <= 0
+			debug 'phiasm: can\'t write ' path '\n';
+			exit 1;
 		;;
 	[end]
 
@@ -52,6 +60,9 @@ phi.Phiasm:Program
 			;;
 			elif word is '-f'
 				call Argument: format;
+			;;
+			elif word is '-l'
+				call Argument: listing;
 			;;
 			elif word is '-o'
 				call Argument: output;
@@ -125,6 +136,7 @@ phi.Phiasm:Program
 			debug 'phiasm: can\'t read ' input '\n';
 			exit 1;
 		;;
+		AsmListing.wanted is (listing is not '');
 		if not (Asm.Assemble: text length input kind)
 			debug AsmReport.text;
 			exit 1;
@@ -139,6 +151,13 @@ phi.Phiasm:Program
 		if (OS.WriteFile: output bytes AsmCode.image.len) <= 0
 			debug 'phiasm: can\'t write ' output '\n';
 			exit 1;
+		;;
+		if listing is not ''
+			call Extra: listing addr AsmListing.made:0 AsmListing.made.len;
+		;;
+		if AsmLines.map_name is not '' and kind is Asm.FLAT
+			call AsmMap.Write: input input.len output output.len;
+			call Extra: AsmLines.map_name addr AsmMap.made:0 AsmMap.made.len;
 		;;
 		exit 0;
 	[end]
